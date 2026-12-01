@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2e1f15">
+<title>الكتاب التفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/book.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="desk"></div>
+<div id="plainBg"></div>
+
+<svg id="pencil" class="prop" viewBox="0 0 300 30" aria-hidden="true">
+  <defs>
+    <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd66b"/><stop offset=".45" stop-color="#f4b528"/><stop offset=".55" stop-color="#e3a118"/><stop offset="1" stop-color="#b97a0c"/></linearGradient>
+    <linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9b5"/><stop offset="1" stop-color="#c79c6a"/></linearGradient>
+    <linearGradient id="pm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecef"/><stop offset=".5" stop-color="#a7adb3"/><stop offset="1" stop-color="#6d737a"/></linearGradient>
+  </defs>
+  <path d="M8 15 L44 4 L44 26 Z" fill="url(#pw)"/>
+  <path d="M8 15 L19 11.6 L19 18.4 Z" fill="#3a3632"/>
+  <rect x="44" y="4" width="200" height="22" rx="2" fill="url(#pb)"/>
+  <rect x="44" y="11" width="200" height="1.2" fill="rgba(120,70,0,.25)"/><rect x="44" y="18" width="200" height="1.2" fill="rgba(120,70,0,.25)"/>
+  <rect x="244" y="3" width="24" height="24" rx="2" fill="url(#pm)"/>
+  <rect x="249" y="3" width="2" height="24" fill="rgba(0,0,0,.15)"/><rect x="258" y="3" width="2" height="24" fill="rgba(0,0,0,.15)"/>
+  <rect x="268" y="3.5" width="26" height="23" rx="9" fill="#e77f86"/>
+  <rect x="268" y="6" width="26" height="5" rx="2.5" fill="rgba(255,255,255,.3)"/>
+</svg>
+<svg id="eraser" class="prop" viewBox="0 0 74 40" aria-hidden="true">
+  <rect x="2" y="4" width="70" height="32" rx="7" fill="#f1ede6"/>
+  <rect x="2" y="4" width="34" height="32" rx="7" fill="#3c6fb6"/><rect x="28" y="4" width="10" height="32" fill="#3c6fb6"/>
+  <rect x="2" y="4" width="70" height="8" rx="4" fill="rgba(255,255,255,.35)"/>
+</svg>
+<svg id="clip" class="prop" viewBox="0 0 30 80" aria-hidden="true">
+  <path d="M10 70 V14 a6 6 0 0 1 12 0 V62 a9 9 0 0 1 -18 0 V20" fill="none" stroke="#c9ced3" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+
+<header id="top">
+  <h1>فيزياء وكيمياء</h1>
+  <span class="sub" id="lessonName"></span>
+</header>
+
+<main id="stage">
+  <div id="zoom">
+    <div id="book">
+      <div id="cover"></div>
+      <div class="half right" id="R"><img alt="" draggable="false"><div class="gut"></div><div class="cast"></div><div class="tabs"></div></div>
+      <div class="half left" id="L"><img alt="" draggable="false"><div class="gut"></div><div class="cast"></div><div class="tabs"></div></div>
+      <div id="curl"></div>
+      <div id="ribbon"></div>
+    </div>
+  </div>
+</main>
+<div id="zoomHint"></div>
+<div id="pageActs"></div>
+<div id="readHint">اسحب أو مرّر العجلة لتنتقل في الصفحة<button id="readBack">عرض الكتاب كاملاً</button></div>
+
+<canvas id="ink"></canvas>
+
+<nav id="bar" aria-label="التنقل في الكتاب">
+  <button class="b round" id="prev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="pg"><span class="lbl">صفحة</span> <input id="pgIn" inputmode="numeric" aria-label="رقم الصفحة"> <span class="lbl">من</span><span class="lbl" id="pgMax"></span></div>
+  <button class="b round" id="next" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="sep"></span>
+  <select id="lesson" aria-label="فهرس الوحدة"></select>
+  <span class="sep"></span>
+  <button class="b" id="zoomBtn" aria-label="تكبير فقرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/><path d="M10.5 8v5M8 10.5h5" id="zoomPlus"/></svg><span class="lbl">تكبير</span></button>
+  <button class="b" id="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c1.5-.2 3-.6 4-1.6L19 7.4a2.1 2.1 0 0 0-3-3L5 15.4C4 16.4 4.2 18.5 4 20z"/><path d="M14 6l4 4"/></svg><span class="lbl">قلم الشرح</span></button>
+  <button class="b round" id="clear" aria-label="مسح الرسم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h11"/><path d="M5.5 15.5l8-8a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L12 18H8z"/></svg></button>
+  <span class="sep"></span>
+  <button class="b" id="pop3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="lbl">مجسّمات</span></button>
+  <button class="b" id="plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.6 12 6c2.5-1.4 5.5-1.5 8-.5v13c-2.5-1-5.5-.9-8 .5-2.5-1.4-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg><span class="lbl" id="plainLbl">الوضع العادي</span></button>
+  <button class="b round" id="fs" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg></button>
+</nav>
+
+<aside id="hints" aria-label="تلميحات">
+  <header><h2>تلميحات، بلا حلول</h2><button class="x" id="hx">إغلاق</button></header>
+  <div class="list" id="hlist"></div>
+</aside>
+
+<section id="lab" aria-label="المختبر">
+  <div id="labView">
+    <canvas id="labCanvas"></canvas>
+    <div id="labTop">
+      <div class="modes" id="modes"><span class="ind"></span></div>
+      <button id="back" aria-label="عودة إلى الكتاب"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.6 12 6c2.5-1.4 5.5-1.5 8-.5v13c-2.5-1-5.5-.9-8 .5-2.5-1.4-5.5-1.5-8-.5z"/></svg>عودة إلى الكتاب</button>
+    </div>
+    <div id="probe"></div>
+    <div id="caption"><span id="capText"></span></div>
+  </div>
+  <div id="side"></div>
+</section>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
