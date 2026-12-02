@@ -2,40 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { sci, easeIO, partName } from './core.js';
-import HINTS_L1 from './hints/l1.js';
 import { createBook3D } from './book3d.js';
+import { MAXP, LESSONS, TOC, PAGE_LAB, LABS, HINT_FILES, POPUP_FILES, loadAll } from './books/phys9.js';
 
-/* ======================= CONTENT MAP ======================= */
-const MAXP = 33;
-const LESSONS = [
-  { from: 1, to: 7, name: 'مقدمة الكتاب' },
-  { from: 8, to: 17, name: 'الدرس الأول: الحقل المغناطيسي المتولّد عن التيارات الكهربائية' },
-  { from: 18, to: 23, name: 'الدرس الثاني: تأثير الحقل المغناطيسي في التيار الكهربائي' },
-  { from: 24, to: 29, name: 'الدرس الثالث: التحريض الكهرطيسي' },
-  { from: 30, to: 31, name: 'أسئلة وحدة المغناطيسية' },
-  { from: 32, to: 33, name: 'مشروع المحركات وأنواعها' },
-];
-const TOC = [
-  ['الدرس الأول', [[8, 'بداية الدرس'], [9, 'تجربة أورستد'], [10, 'حقل سلك مستقيم'], [12, 'حقل ملف دائري'], [13, 'حقل الوشيعة'], [16, 'اختبر نفسك']]],
-  ['الدرس الثاني', [[18, 'بداية الدرس'], [19, 'القوة الكهرطيسية'], [20, 'المحركات الكهربائية'], [21, 'دولاب بارلو'], [22, 'اختبر نفسك']]],
-  ['الدرس الثالث', [[24, 'بداية الدرس'], [25, 'التدفق وتجربة فاراداي'], [26, 'قانون لنز'], [28, 'المولّد الكهربائي'], [29, 'اختبر نفسك']]],
-  ['ختام الوحدة', [[30, 'أسئلة الوحدة'], [32, 'مشروع المحركات']]],
-];
-// page -> lab opened from the orange flag
-const PAGE_LAB = {
-  9: ['wire', 'oersted', 'جرّب تجربة أورستد'], 10: ['wire', 'filings'], 11: ['wire'], 12: ['loop'], 13: ['sol'], 14: ['sol'], 15: ['sol'],
-  19: ['laplace'], 20: ['motor'], 21: ['barlow'], 23: ['laplace'],
-  25: ['induction'], 26: ['induction'], 27: ['induction'], 28: ['generator'],
-  32: ['motor'], 33: ['motor'],
-};
-const LABS = {
-  wire: { g: 1, load: () => import('./labs/wire.js') }, loop: { g: 1, load: () => import('./labs/loop.js') }, sol: { g: 1, load: () => import('./labs/sol.js') },
-  laplace: { g: 2, load: () => import('./labs/laplace.js') }, motor: { g: 2, load: () => import('./labs/motor.js') }, barlow: { g: 2, load: () => import('./labs/barlow.js') },
-  induction: { g: 3, load: () => import('./labs/induction.js') }, generator: { g: 3, load: () => import('./labs/generator.js') },
-};
-const HINTS = { ...HINTS_L1 };
-Promise.allSettled(['./hints/l2.js', './hints/l3.js', './hints/unit.js'].map(p => import(p))).then(rs => {
-  rs.forEach(r => { if (r.status === 'fulfilled') Object.assign(HINTS, r.value.default); });
+/* ======================= CONTENT MAP: js/books/phys9.js ======================= */
+const HINTS = {};
+loadAll(HINT_FILES).then(rs => {
+  rs.forEach(r => { if (r.status === 'fulfilled') Object.assign(HINTS, r.value.default); else console.warn(r.reason); });
   render();
 });
 
@@ -47,7 +20,8 @@ let page = Math.min(MAXP, Math.max(1, +params.get('page') || 8));
 let single = false, hd = false, F = null;
 const NS = 30;
 const src = n => `./${hd ? 'pages-hd' : 'pages'}/p${n}.jpg`;
-for (let i = 1; i <= MAXP; i++) { const im = new Image(); im.src = `./pages/p${i}.jpg`; }
+const warm = new Set(); // preload neighbours only (the book has 100+ pages)
+function preload(p) { for (let i = p - 3; i <= p + 4; i++) if (i >= 1 && i <= MAXP && !warm.has(i)) { warm.add(i); const im = new Image(); im.src = `./pages/p${i}.jpg`; } }
 $('#pgMax').textContent = MAXP;
 const css = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v));
 const plain = () => document.body.classList.contains('plain');
@@ -90,7 +64,7 @@ function render() {
   params.set('page', page); history.replaceState(null, '', '?' + params.toString());
   notify({ type: 'page', page });
   if (b3d?.on) b3d.show(state3d());
-  renderActs();
+  renderActs(); preload(page);
 }
 
 /* --- 3D book with pop-ups --- */
@@ -124,7 +98,7 @@ function set3D(v) {
   $('#pop3d').classList.toggle('on', v);
   params.set('view', v ? '3d' : 'flat'); history.replaceState(null, '', '?' + params.toString());
 }
-Promise.allSettled(['./popups/l1.js', './popups/l23.js'].map(p => import(p))).then(rs => {
+loadAll(POPUP_FILES).then(rs => {
   rs.forEach(r => { if (r.status === 'fulfilled') Object.assign(POPUPS, r.value.default); else console.warn(r.reason); });
   if (b3d?.on) b3d.enable(state3d());
 });
