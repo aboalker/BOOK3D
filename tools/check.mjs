@@ -76,8 +76,8 @@ if (kind === 'lab') {
     if (!Array.isArray(q.h) || q.h.length !== 3) fail(`p${pg} "${q.t}" needs exactly 3 hints`);
     if (q.c && (typeof q.ca !== 'number' || q.ca < 0 || q.ca >= q.c.length)) fail(`p${pg} "${q.t}" bad ca`);
     if (q.a !== undefined && typeof q.a !== 'number') fail(`p${pg} "${q.t}" a must be a number`);
-    if (q.c && q.h.some(h => q.c[q.ca] && q.c[q.ca].length > 3 && h.includes(q.c[q.ca]))) fail(`p${pg} "${q.t}" a hint quotes the correct choice`);
-    if (q.a !== undefined && q.h.some(h => new RegExp(`(^|[^\\d.])${String(q.a).replace('.', '\\.')}([^\\d.]|$)`).test(h.replace(/<[^>]+>/g, '')))) console.warn(`WARN p${pg} "${q.t}" a hint contains the answer number ${q.a}`);
+    if (q.c && !['صحيحة','خاطئة'].includes(q.c[q.ca]) && q.h.some(h => q.c[q.ca] && q.c[q.ca].length > 3 && h.includes(q.c[q.ca]))) fail(`p${pg} "${q.t}" a hint quotes the correct choice`);
+    if (q.a !== undefined && q.a !== 0 && q.h.some(h => new RegExp(`(^|[^\\d.])${String(q.a).replace('.', '\\.')}([^\\d.]|$)`).test(h.replace(/<[^>]+>/g, '')))) console.warn(`WARN p${pg} "${q.t}" a hint contains the answer number ${q.a}`);
   }
   console.log('pages:', Object.keys(mod).join(','), 'questions:', total);
 }

@@ -404,8 +404,10 @@ function openHints(pg) {
       const go = () => {
         const x = parseNum(inp.value);
         if (isNaN(x)) { v.className = 'verdict no'; v.textContent = 'اكتب رقماً، مثلاً 2e-5 أو 2×10^-5'; return; }
+        if (q.a === 0) { const ok = Math.abs(x) < 1e-9; v.className = 'verdict ' + (ok ? 'ok' : 'no'); v.textContent = ok ? 'جوابك صحيح. أحسنت.' : 'ليس بعد. خذ تلميحاً وحاول مرة أخرى.'; return; }
         const r = x / q.a;
-        if (Math.abs(r - 1) < .03) { v.className = 'verdict ok'; v.textContent = 'جوابك صحيح. أحسنت.'; }
+        if (Math.abs(r + 1) < .03 && (q.a < 0 || /إشارت/.test(q.p))) { v.className = 'verdict near'; v.textContent = 'المقدار صحيح، لكن الإشارة معكوسة. راجع الاصطلاح: هل يدور الجسم بعكس جهة دوران عقارب الساعة أم بجهتها؟'; }
+        else if (Math.abs(r - 1) < .03) { v.className = 'verdict ok'; v.textContent = 'جوابك صحيح. أحسنت.'; }
         else if ([10, 100, 1000, .1, .01, .001].some(k => Math.abs(r / k - 1) < .03)) { v.className = 'verdict near'; v.textContent = 'الأرقام صحيحة والأس خاطئ. راجع تحويل الوحدات إلى الجملة الدولية.'; }
         else if (Math.abs(r - 1) < .15) { v.className = 'verdict near'; v.textContent = 'قريب جداً. راجع التقريب أو قيمة π.'; }
         else { v.className = 'verdict no'; v.textContent = 'ليس بعد. خذ تلميحاً وحاول مرة أخرى.'; }
