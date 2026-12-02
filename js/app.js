@@ -614,7 +614,9 @@ async function openLab(id, variant) {
   X.caption = null;
   if (id === 'wire' && variant === 'oersted') { st.on = false; st.filings = false; st.compass = true; X.caption = 'الدارة مفتوحة والبوصلات تشير إلى الشمال. اضغط على القاطعة وراقب الإبر.'; }
   if (id === 'wire' && variant === 'filings') { st.on = true; st.filings = true; X.caption = 'انقر على الورقة نفسها لترى برادة الحديد ترتّب نفسها دوائر متّحدة المركز.'; }
-  X.camera.userData.placed = false;
+  // generic variants: lab module may declare variants: { name: { state: {...}, caption } }
+  const V_ = variant && mods[id].variants?.[variant];
+  if (V_) { Object.assign(st, structuredClone(V_.state || {})); X.caption = V_.caption || null; }  X.camera.userData.placed = false;
   cancelAnimationFrame(X.raf); X.clock.getDelta(); loop();
   await setMode(id);
 }
