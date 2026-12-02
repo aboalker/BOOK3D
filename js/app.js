@@ -121,7 +121,7 @@ function beginFlip(dir) {
   const geo = single ? 1 : dir;
   curl.innerHTML = ''; curl.style.display = 'block'; curl.style.opacity = 1;
   let parent = curl; const strips = [];
-  const paper = 'linear-gradient(90deg,#f6f1e7,#fbf8f1)';
+  const paper = 'linear-gradient(90deg,#ECEEEA,#F5F6F4)';   // Zidni paper (--z-paper) for a blank back
   for (let k = 0; k < NS; k++) {
     const s = document.createElement('div'); s.className = 'strip';
     s.style.width = (w + .9) + 'px';
@@ -423,15 +423,17 @@ $('#hx').onclick = closeHints;
 /* ======================= 3D LAB RUNTIME ======================= */
 let X = null;
 const mods = {}, STATE = {};
-function woodTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
-  g.fillStyle = '#5a3b26'; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 260; i++) {
-    const y = Math.random() * 1024;
-    g.strokeStyle = `rgba(${Math.random() < .5 ? '30,15,5' : '140,95,60'},${Math.random() * .08})`; g.lineWidth = 1 + Math.random() * 5;
-    g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1024; x += 64) g.lineTo(x, y + Math.sin(x / 140 + i) * 7 + Math.random() * 2); g.stroke();
+// lab bench top: calm matte green-grey (a muted relative of --z-green) that frames the apparatus without colouring it
+function benchTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#4d5b55'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) {
+    const r = 6 + Math.random() * 40;
+    g.fillStyle = `rgba(${Math.random() < .5 ? '20,35,30' : '150,165,158'},${Math.random() * .035})`;
+    g.beginPath(); g.arc(Math.random() * 512, Math.random() * 512, r, 0, Math.PI * 2); g.fill();
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 8; return t;
+  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .06})`; g.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.anisotropy = 8; return t;
 }
 function ensureLab() {
   if (X) return;
@@ -446,12 +448,12 @@ function ensureLab() {
   const camera = new THREE.PerspectiveCamera(36, 1, .1, 120);
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, { enableDamping: true, dampingFactor: .07, minDistance: 3, maxDistance: 30, maxPolarAngle: Math.PI * .48, rotateSpeed: .7, zoomSpeed: .8 });
-  scene.add(new THREE.HemisphereLight(0xe8efff, 0x3a2a1c, .7));
+  scene.add(new THREE.HemisphereLight(0xe8efff, 0x2c3833, .7));
   const key = new THREE.DirectionalLight(0xfff0dc, 2.6); key.position.set(6, 11, 7); key.castShadow = true;
   key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -11, bottom: -11, right: 11, top: 11 });
   key.shadow.bias = -.0004; key.shadow.normalBias = .02; scene.add(key);
   const rim = new THREE.DirectionalLight(0x9cc8ff, 1); rim.position.set(-7, 5, -6); scene.add(rim);
-  const table = new THREE.Mesh(new THREE.CircleGeometry(15, 96), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: .7 }));
+  const table = new THREE.Mesh(new THREE.CircleGeometry(15, 96), new THREE.MeshStandardMaterial({ map: benchTexture(), roughness: .82 }));
   table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
   const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
   X = { renderer, scene, camera, controls, table, group: null, sim: null, id: null, clock: new THREE.Clock(), raf: 0, tween: null, shownV: 0, disposers: [], consumed: false };

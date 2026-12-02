@@ -32,10 +32,27 @@ export function createBook3D({ host, src, maxPage, onOpenLab, onTip }) {
   /* ---------- desk + book body ---------- */
   const desk = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: .72 }));
   desk.rotation.x = -Math.PI / 2; desk.position.y = -.09; desk.receiveShadow = true; scene.add(desk);
-  const coverMat = new THREE.MeshStandardMaterial({ color: 0x2c2e6b, roughness: .62, map: leatherTexture() });
+  // Zidni green leather (--z-green #0F4A3C); the grain texture also gives a faint bump so it reads as leather, not flat paint
+  const grain = leatherTexture();
+  const coverMat = new THREE.MeshStandardMaterial({ color: 0x0f4a3c, roughness: .68, map: grain, bumpMap: grain, bumpScale: 1.5 });
   const cover = new THREE.Mesh(new RoundedBoxGeometry(2 * W + .32, .07, H + .26, 4, .03), coverMat); cover.position.y = -.05; cover.receiveShadow = cover.castShadow = true; scene.add(cover);
   const spine = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, H + .26, 24, 1, false, Math.PI / 2, Math.PI), coverMat); spine.rotation.x = Math.PI / 2; spine.position.y = -.07; scene.add(spine);
-  const paperEdge = new THREE.MeshStandardMaterial({ map: edgeTexture(), roughness: .9 });
+  // sand gilded page edges (--z-sand #D4B896): a little metal sheen, still matte enough to look like paper
+  const paperEdge = new THREE.MeshStandardMaterial({ map: edgeTexture(), roughness: .55, metalness: .22 });
+  // sand silk bookmark ribbon: one thin mesh coming out of the head of the spine and falling over onto the desk
+  {
+    const path = new THREE.CatmullRomCurve3([[0, .004, -H / 2 + .03], [.01, -.004, -H / 2 - .13], [.03, -.04, -H / 2 - .2], [.05, -.084, -H / 2 - .27], [.09, -.086, -H / 2 - .45], [.15, -.086, -H / 2 - .64]].map(p => new THREE.Vector3(...p)));
+    const N = 40, hw = .036, notch = .055 / path.getLength(), pos = [], idx = [];
+    for (let i = 0; i <= N; i++) {
+      // the middle line runs a little shorter than the edges, so the tip is cut in a V like a real ribbon
+      const s = i / N, p = path.getPointAt(s), m = path.getPointAt(s * (1 - notch));
+      pos.push(p.x - hw, p.y, p.z, m.x, m.y, m.z, p.x + hw, p.y, p.z);
+      if (i < N) { const a = i * 3; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const ribbon = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd4b896, roughness: .42, side: THREE.DoubleSide }));
+    ribbon.castShadow = ribbon.receiveShadow = true; scene.add(ribbon);
+  }
   const blocks = { L: null, R: null };
   let hL = .1, hR = .3;
   const surf = (h, d) => h * Math.pow(Math.min(1, d / .5), .55);   // page surface rises from the gutter to the block height
@@ -56,7 +73,7 @@ export function createBook3D({ host, src, maxPage, onOpenLab, onTip }) {
 
   /* ---------- pages ---------- */
   const loader = new THREE.TextureLoader(), cache = new Map();
-  const blank = new THREE.MeshStandardMaterial({ color: 0xf7f3ea, roughness: .92 });
+  const blank = new THREE.MeshStandardMaterial({ color: 0xf5f6f4, roughness: .92 });   // Zidni paper for pages outside the scanned range
   function tex(n) {
     if (cache.has(n)) return cache.get(n);
     const t = loader.load(src(n)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -364,6 +381,7 @@ function leatherTexture() {
 }
 function edgeTexture() {
   const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d');
-  for (let y = 0; y < 256; y++) { const v = 228 + Math.floor(Math.random() * 18); g.fillStyle = `rgb(${v},${v - 6},${v - 18})`; g.fillRect(0, y, 8, 1); }
+  // gilt in Zidni sand (#D4B896 = 212,184,150) with fine leaf-by-leaf variation
+  for (let y = 0; y < 256; y++) { const v = 204 + Math.floor(Math.random() * 18); g.fillStyle = `rgb(${v},${v - 28},${v - 62})`; g.fillRect(0, y, 8, 1); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); return t;
 }
