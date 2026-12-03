@@ -20,13 +20,15 @@ export async function runSelfTest({ fast = false } = {}) {
   document.body.append(panel);
   const say = s => { log.push(s); panel.textContent = log.slice(-40).join('\n'); };
 
-  // 1. pages and hints
+  // 1. pages and hints (plain mode: no page-turn animation, so the DOM is final right after goTo)
+  Z.setPlain(true);
   for (let p = 1; p <= MAXP; p++) {
     where = `page ${p}`; Z.goTo(p); await sleep(120);
     const half = [...document.querySelectorAll('#R, #L')].find(el => +el.querySelector('img')?.dataset.n === p);
     const flags = half ? half.querySelectorAll('.tabs .tab.hint').length : 0;
     if (flags) { Z.openHints(p); await sleep(60); if (!document.querySelectorAll('#hlist .q').length) errors.push(`[page ${p}] hints flag but the drawer is empty`); }
   }
+  Z.setPlain(false);
   say(`pages 1..${MAXP} visited`);
 
   // 2. page flags point to existing labs and variants
