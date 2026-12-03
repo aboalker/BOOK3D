@@ -576,7 +576,7 @@ function buildSide(M) {
   side.querySelectorAll('.sw button[data-k]').forEach(b => {
     const s = M.sw.find(x => x.k === b.dataset.k);
     const paint = b._paint = () => { if (s.flip) b.textContent = st[s.k] ? s.on : s.off; else b.classList.toggle('on', !!st[s.k]); };
-    paint(); b.onclick = () => { st[s.k] = !st[s.k]; paint(); if (M.rebuild?.includes(s.k)) queueRebuild(); };
+    paint(); b.onclick = () => { st[s.k] = !st[s.k]; paint(); if (M.rebuild?.includes(s.k)) queueRebuild(); paintSide(); };
   });
   side.querySelectorAll('.sw button[data-a]').forEach(b => b.onclick = () => { X.sim[b.dataset.a]?.(); paintSide(); });
   side.querySelectorAll('[data-asm]').forEach(b => b.onclick = () => X.sim.assembly[b.dataset.asm]());
@@ -588,6 +588,11 @@ function paintSide() {
   if (pw) { pw.classList.toggle('on', st.on); pw.querySelector('.t').innerHTML = st.on ? 'الدارة مغلقة<small>يمر تيار في الدارة</small>' : 'الدارة مفتوحة<small>لا يمر تيار</small>'; }
   const M = mods[X.id];
   document.querySelectorAll('#side .sw button[data-k]').forEach(b => b._paint?.());
+  // optional `show: st => bool` on ctl/sw/act items hides controls that do not belong to the current scene
+  const vis = (el, it) => { if (el && it?.show) el.style.display = it.show(st) ? '' : 'none'; };
+  (M.sw || []).forEach(it => vis(document.querySelector(`#side .sw button[data-k="${it.k}"]`), it));
+  (M.act || []).forEach(it => vis(document.querySelector(`#side .sw button[data-a="${it.fn}"]`), it));
+  (M.ctl || []).forEach(it => vis(document.getElementById('r_' + it.k)?.closest('.ctl'), it));
   (M.ctl || []).forEach(c => { const n = $('#n_' + c.k), r = $('#r_' + c.k); if (n && document.activeElement !== n) { n.value = st[c.k]; r.value = st[c.k]; r.style.setProperty('--v', ((st[c.k] - c.min) / (c.max - c.min) * 100) + '%'); } });
 }
 let rebuildQ = false;

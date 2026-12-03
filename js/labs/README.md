@@ -16,6 +16,8 @@ export default {
   ctl: [{ k, l, min, max, step, u }],               // sliders + typed numeric inputs
   sw:  [{ k, l }] | [{ k, on, off, flip: true }],   // boolean toggles
   act: [{ l, fn }],            // extra buttons -> calls sim[fn]()
+  variants: { name: { state: {...}, caption } }, // book steps: a page flag opens [id, variant]
+  // any ctl/sw/act item may carry show: st => bool  (hidden when false; use it for multi-scene labs)
   goal: { v, t, tol? } | null, // challenge: done when |readout().value / v - 1| < tol (default .03)
   build(g, st, ctx) { return sim; },
 };

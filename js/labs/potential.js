@@ -39,12 +39,12 @@ export default {
   caption: 'أترك الكرة المعدنية تسقط على الحاجز الورقي. غيّر الكرة أو ارتفاع السقوط h، أو انتقل إلى القوس لترى الطاقة الكامنة المرونية.',
   state: { elastic: false, m2: false, h: .5 },
   variants,
-  ctl: [{ k: 'h', l: 'ارتفاع سقوط الكرة h', min: .2, max: 2, step: .1, u: 'm' }],
+  ctl: [{ k: 'h', l: 'ارتفاع سقوط الكرة h', min: .2, max: 2, step: .1, u: 'm', show: st => !st.elastic }],
   sw: [
-    { k: 'm2', on: 'الكرة المعدنية m₂', off: 'الكرة المعدنية m₁', flip: true },
+    { k: 'm2', on: 'الكرة المعدنية m₂', off: 'الكرة المعدنية m₁', flip: true, show: st => !st.elastic },
     { k: 'elastic', on: 'الطاقة الكامنة المرونية: القوس', off: 'الطاقة الكامنة الثقالية: الحاجز الورقي', flip: true },
   ],
-  act: [{ l: 'أترك الكرة تسقط', fn: 'drop' }, { l: 'أشدّ الوتر ثم أفلته', fn: 'shoot' }],
+  act: [{ l: 'أترك الكرة تسقط', fn: 'drop', show: st => !st.elastic }, { l: 'أشدّ الوتر ثم أفلته', fn: 'shoot', show: st => !!st.elastic }],
 
   build(g, st, ctx) {
     if (st.variant && variants[st.variant]) { Object.assign(st, structuredClone(variants[st.variant].state)); delete st.variant; }
