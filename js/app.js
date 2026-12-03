@@ -485,6 +485,7 @@ function ensureLab() {
     consumeClick() { X.consumed = true; },
     onDispose(fn) { X.disposers.push(fn); },
     repaint() { paintSide(); },
+    setCaption(t) { const el = $('#capText'); if (el) el.textContent = t || ''; },   // labs that switch scenes in place
   };
   new ResizeObserver(resizeLab).observe($('#labView'));
   let down = null;

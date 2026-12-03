@@ -41,7 +41,8 @@ export default {
 }
 ```
 
-`ctx`: `{ canvas, camera, controls, scene, renderer, raycast(event, raycaster), consumeClick(), onDispose(fn), repaint() }`.
+`ctx`: `{ canvas, camera, controls, scene, renderer, raycast(event, raycaster), consumeClick(), onDispose(fn), repaint(), setCaption(text) }`.
+Shared chemistry glassware, liquids, ions, molecules and the conductivity rig live in `../chem.js`.
 Objects with `userData.toggle = true` (e.g. `makeSwitch()`) flip `st.on` when clicked; the runtime handles that.
 
 Style rules: physical, tactile, believable lab hardware; rounded geometry (`RoundedBoxGeometry`), copper wires, soft shadows (`shadows(g)` at the end).
