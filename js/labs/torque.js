@@ -78,7 +78,7 @@ function makeDim(color = 0x23272b) {
 
 const VARIANTS = {
   pulley: { state: PRESET.pulley, caption: 'أعلّق ثقلاً ⁦F₁ = W₁⁩ بطرف الخيط المارّ على محزّ البكرة: ماذا ألاحظ؟ ثم أعلّق ثقلاً ⁦W₂ > W₁⁩ وأكرّر التجربة.' },
-  door: { state: PRESET.door, caption: 'أطبّق قوة F⃗ عمودية على سطح الباب عند النقطة a، ثم أطبّق القوة نفسها عند النقطة b، وأقارن الفعل التدويري للقوة في الحالتين.' },
+  door: { state: PRESET.door, caption: 'أطبّق قوة F عمودية على سطح الباب عند النقطة a، ثم أطبّق القوة F نفسها عند النقطة b، وأقارن الفعل التدويري للقوة F في الحالتين.' },
   wrench: { state: PRESET.wrench, caption: 'تطبيق محلول: مفتاح طول ذراعه 20 cm ثم مفتاح طول ذراعه 40 cm، والقوة 60 N عمودية على نهاية المفتاح. أيّ المفتاحين أسهل لفكّ العزقة؟' },
   axis: { state: { ...PRESET.door, ang: 180 }, caption: 'حامل القوة يمرّ بمحور الدوران: ماذا ألاحظ؟ ثم أدير اتجاه القوة أو أجعل حاملها يوازي محور الدوران.' },
   parallel: { state: { ...PRESET.door, par: true }, caption: 'أطبّق قوة على الباب حاملها يوازي محور الدوران: ماذا ألاحظ؟' },
@@ -94,7 +94,7 @@ export default {
   ctl: [
     { k: 'F', l: 'أغيّر شدّة القوة F', min: 0, max: 100, step: 1, u: 'N' },
     { k: 'd', l: 'أغيّر بُعد نقطة تأثير القوة عن محور الدوران', min: 0, max: .9, step: .01, u: 'm' },
-    { k: 'ang', l: 'أدير اتجاه القوة F⃗', min: -180, max: 180, step: 5, u: '°' },
+    { k: 'ang', l: 'أدير اتجاه القوة F', min: -180, max: 180, step: 5, u: '°' },
   ],
   sw: [{ k: 'par', l: 'حامل القوة يوازي محور الدوران' }],
   act: [
@@ -188,7 +188,7 @@ export default {
     const oLab = vlabel('O', { italic: false, s: .42 }); puScene.add(oLab);
 
     /* =============== shared: force, line of action, d =============== */
-    const force = named(makeArrow(COL.force, 1.2), 'القوة F⃗'); g.add(force);
+    const force = named(makeArrow(COL.force, 1.2), 'القوة F'); g.add(force);
     const loa = named(new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, 1, 8), basic(0x23272b, { opacity: .35 })), 'حامل القوة'); loa.scale.y = 9; g.add(loa);
     const dim = named(makeDim(), 'ذراع القوة d'); g.add(dim);
     const fLab = vlabel('F', { vec: true, s: .62 }); g.add(fLab);
@@ -301,11 +301,11 @@ export default {
           else if (weights.size >= 2) note = 'أستنتج: يزداد عزم القوة بازدياد شدّة القوة المؤثّرة.';
           else note = `ماذا ألاحظ؟ تدور البكرة بتأثير الثقل ⁦F₁ = W₁ = ${n3(F, 2)} N⁩. أعلّق ثقلاً آخر ⁦W₂ > W₁⁩ وأكرّر التجربة.`;
         } else if (s === 'door') {
-          if (!F) note = 'أطبّق قوة F⃗ على الباب.';
+          if (!F) note = 'أطبّق قوة F على الباب.';
           else if (st.par) { note = 'ينعدم عزم القوة إذا كان حامل القوة يوازي محور الدوران: الباب لا يدور.'; formula = null; }
           else if (Gr === 0) note = 'ينعدم عزم القوة إذا كان حامل القوة يلاقي محور الدوران: الباب لا يدور.';
           else if (stopped) note = 'انفتح الباب. اضغط «أعيد التجربة» لأكرّر التجربة عند نقطة أخرى.';
-          else if (tried.a && tried.b) note = 'أستنتج: عزم القوة يزداد بازدياد بُعد حامل القوة عن محور الدوران (والذي يُسمّى ذراع القوة d).';
+          else if (tried.a && tried.b) note = 'أستنتج: عزم القوة يزداد بازدياد بُعد حامل القوة عن محور الدوران (والذي يُسمّى ذراع القوة).';
           else if (Math.abs(dNow - A_M) < .02 && Math.abs(st.ang) === 90) note = 'الباب يدور بسهولة. أطبّق القوة نفسها عند النقطة b وأقارن.';
           else if (Math.abs(dNow - B_M) < .02 && Math.abs(st.ang) === 90) note = 'الباب يدور بصعوبة. أطبّق القوة نفسها عند النقطة a وأقارن.';
           else note = 'ذراع القوة d: البعد العمودي بين حامل القوة ومحور الدوران.';

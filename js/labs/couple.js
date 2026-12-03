@@ -185,7 +185,7 @@ export default {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .1, 18, 72), rimM); wRot.add(rim);
     const hubW = new THREE.Mesh(new THREE.CylinderGeometry(.36, .4, .26, 32), mat(0x3a3e44, { roughness: .5 })); hubW.rotation.x = Math.PI / 2; wRot.add(hubW);
     const spokes = [Math.PI / 2 + Math.PI / 3 * 0, Math.PI * 7 / 6, -Math.PI / 6].map(a => { const s = new THREE.Mesh(RBG(1, .16, .08, 2, .04), rimM); s.userData.a = a; s.rotation.z = a - Math.PI / 2 + Math.PI / 2; wRot.add(s); return s; });
-    const wArrows = [0, 1].map(i => named(makeArrow(COL.force, 1.1), i ? 'القوة F⃗₂' : 'القوة F⃗₁')); wArrows.forEach(a => wFrame.add(a));
+    const wArrows = [0, 1].map(i => named(makeArrow(COL.force, 1.1), i ? 'القوة F₂' : 'القوة F₁')); wArrows.forEach(a => wFrame.add(a));
     const wLoas = [0, 1].map(() => { const l = named(new THREE.Mesh(loaGeo, lineM), 'حامل القوة'); l.scale.y = 5; wFrame.add(l); return l; });
     const wLabs = [vlabel('F', { vec: true, sub: '1', s: .6 }), vlabel('F', { vec: true, sub: '2', s: .6 })]; wLabs.forEach(l => wFrame.add(l));
     const wDim = named(makeDim(), 'ذراع المزدوجة d (قطر المقود)'); wFrame.add(wDim);
@@ -224,7 +224,7 @@ export default {
         if (st.scene === 'wheel') {
           const F = st.F, d = st.d, G = st.push ? torque(F, d) : 0;
           let note = msgT > 0 ? msg : !st.push ? 'أطبّق المزدوجة على المقود.'
-            : st.one ? 'قوة واحدة فقط: يدور المقود، لكن القوة تدفع محوره أيضاً نحو جهتها. أمّا المزدوجة فتُدير المقود من دون أن تسبّب له حركة انسحابية.'
+            : st.one ? 'أطبّق إحدى القوّتين فقط، وأراقب محور المقود. ثم أطبّق المزدوجة وأقارن: لماذا لا تسبّب المزدوجة حركة انسحابية للجسم؟'
               : Math.abs(wTh) >= 3 * Math.PI - 1e-3 ? 'وصل المقود إلى نهاية دورانه. أضغط «أعيد التجربة».'
                 : 'ذراع المزدوجة d هو البعد العمودي بين حاملي القوّتين، وهو هنا قطر المقود.';
           return { cap: 'عزم المزدوجة Γ', value: +G.toFixed(4), unit: 'm.N', formula: !st.push ? null : st.one ? `Γ = (d/2).F = ${n3(d / 2)} × ${n3(F, 2)}` : `Γ = d.F = ${n3(d)} × ${n3(F, 2)}`, note };
@@ -234,7 +234,7 @@ export default {
         let note;
         if (msgT > 0) note = msg;
         else if (!st.push) note = 'أطبّق المزدوجة على العزقتين.';
-        else if (st.one) note = 'قوة واحدة فقط: تدور العزقة، لكن القوة تدفع محورها أيضاً فيميل نحو جهتها. أمّا المزدوجة (قوّتان متساويتان شدّةً ومتعاكستان جهةً) فتُدير الجسم من دون أن تسبّب له حركة انسحابية.';
+        else if (st.one) note = 'أطبّق إحدى القوّتين فقط، وأراقب محور العزقة. ثم أطبّق المزدوجة وأقارن: لماذا لا تسبّب المزدوجة حركة انسحابية للجسم؟';
         else {
           note = `⁦Γ₁ = ${n3(G1)} m.N⁩ على العزقة الأولى، و⁦Γ₂ = ${n3(G2)} m.N⁩ على العزقة الثانية. `;
           const sameD = Math.abs(st.d1 - st.d2) < .005, sameF = Math.abs(st.F1 - st.F2) < .01;
