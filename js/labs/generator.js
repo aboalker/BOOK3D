@@ -1,3 +1,4 @@
+// Lab `generator` (Unit 1, p 28): the electric generator (coil turning in a magnet's field).
 import { THREE, RoundedBoxGeometry, COL, V, mat, copperMat, basic, wrapPi, clamp, named, shadows, cable, textSprite, createAssembly } from '../core.js';
 import { makeGalvanometer, setMeter } from './induction.js';
 

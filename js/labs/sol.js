@@ -1,3 +1,4 @@
+// Lab `sol` (Unit 1, pp 13-15): magnetic field inside a solenoid (length l, turns N, current I).
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, shadows, makeCompass, stepCompass, makeBattery, makeSwitch, stepSwitch, cable, makeArrow, fieldLines, poleBadge, createAssembly, named } from '../core.js';
 
 const S = 5, BE = 2e-5;

@@ -1,3 +1,5 @@
+// Lab `wire` (Unit 1, pp 9-11): Oersted's experiment and the field of a straight wire (compasses, iron filings, B = 2e-7 I/d).
+// Variants 'oersted' and 'filings' are applied in app.js openLab (older labs predate the `variants` field).
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, basic, wrapPi, shadows, makeCompass, stepCompass, makeBattery, makeSwitch, stepSwitch, cable, makeArrow, createAssembly, named } from '../core.js';
 
 const S = 6;      // centimetres per scene unit

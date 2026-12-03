@@ -1,3 +1,4 @@
+// Lab `motor` (Unit 1, pp 20, 32-33): the DC electric motor, can be taken apart and reassembled.
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, named, shadows, makeBattery, makeSwitch, stepSwitch, cable, makeArrow, fieldLines, textSprite, poleBadge, createAssembly } from '../core.js';
 
 const H = 1.6;            // axle height above the board (scene units)

@@ -16,7 +16,9 @@ export async function resolve(spec, ctx, next) {
 }`));
 
 // minimal DOM stubs
-const noop = () => {};
+// anything a canvas call returns (gradients, image data...) is a harmless chainable stub
+const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any });
+const noop = () => any;
 const ctx2d = new Proxy({}, { get: (t, k) => (k in t ? t[k] : noop), set: (t, k, v) => { t[k] = v; return true; } });
 ctx2d.measureText = s => ({ width: String(s).length * 10 });
 const fakeEl = () => ({ width: 0, height: 0, style: {}, getContext: () => ctx2d, addEventListener: noop, removeEventListener: noop, setPointerCapture: noop, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) });

@@ -1,3 +1,4 @@
+// Lab `barlow` (Unit 1, p 21): Barlow's wheel.
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, named, shadows, makeBattery, makeSwitch, stepSwitch, cable, makeArrow, makeHorseshoe, fieldLines, createAssembly } from '../core.js';
 import { makeGalvanometer, setMeter } from './induction.js';
 

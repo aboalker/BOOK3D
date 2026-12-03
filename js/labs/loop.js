@@ -1,3 +1,4 @@
+// Lab `loop` (Unit 1, p 12): magnetic field at the centre of a circular coil.
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, shadows, makeBattery, makeSwitch, stepSwitch, cable, makeArrow, fieldLines, poleBadge, textSprite, createAssembly, named } from '../core.js';
 
 const S = 2; // cm per scene unit

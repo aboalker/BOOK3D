@@ -1,3 +1,4 @@
+// Lab `laplace` (Unit 1, pp 19, 23): the two-rails experiment, electromagnetic force F = I L B.
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, basic, clamp, sci, named, shadows, makeBattery, makeSwitch, stepSwitch, cable, makeArrow, poleBadge, createAssembly } from '../core.js';
 
 /*

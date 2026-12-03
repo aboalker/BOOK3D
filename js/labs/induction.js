@@ -1,3 +1,4 @@
+// Lab `induction` (Unit 1, pp 25-27): Faraday's experiment (magnet and coil, galvanometer), Lenz's law. Exports makeGalvanometer.
 import { THREE, RoundedBoxGeometry, COL, UP, V, mat, copperMat, basic, clamp, named, shadows, makeBarMagnet, cable, makeArrow, poleBadge } from '../core.js';
 
 /*

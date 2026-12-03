@@ -1,0 +1,13 @@
+# Caching rules for Netlify / Cloudflare Pages (see docs/DEPLOY.md). Ignored by other hosts.
+/index.html
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/pages/*
+  Cache-Control: public, max-age=31536000, immutable
+/pages-hd/*
+  Cache-Control: public, max-age=31536000, immutable
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

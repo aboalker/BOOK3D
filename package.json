@@ -1,0 +1,15 @@
+{
+  "name": "zidni-book3d",
+  "private": true,
+  "type": "module",
+  "description": "Zidni interactive 3D textbook. Static site: no build step. Scripts are for development and testing only.",
+  "scripts": {
+    "serve": "node tools/serve.mjs 8137",
+    "check": "node tools/check-all.mjs",
+    "catalog": "node tools/catalog.mjs",
+    "e2e": "node tools/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

@@ -1,3 +1,23 @@
+/*
+ * app.js - the book engine (flat book, zoom, pen, hints drawer, lab runtime, public API).
+ * Content (pages, lessons, labs, hint files) is NOT here: it lives in js/books/phys9.js.
+ *
+ * Map of this file (search for the banner text to jump):
+ *   CONTENT MAP            loads hint files into HINTS
+ *   BOOK                   layout(), render(), setHalf() page flags, preload()
+ *   --- 3D book            set3D(), state3d(), renderActs() (the flag pills above the 3D book)
+ *   --- page curl          beginFlip/setProgress/finishFlip, flip(dir), goTo(n)
+ *   --- zoom               applyZoom, zoomAround, resetZoom, toast()
+ *   --- one pointer system stage gestures: drag-flip, pan, pinch, double-tap
+ *   --- teacher pen        ink canvas
+ *   --- bridge             notify() -> ZidniBridge / parent.postMessage; window.ZidniBook API
+ *   HINTS                  parseNum(), openHints(page): cards, choices, numeric answer check (3% tolerance,
+ *                          power-of-ten slip, reversed sign, zero answers)
+ *   3D LAB RUNTIME         ensureLab() scene, setMode(id) builds a lab, buildSide() side panel from the lab's
+ *                          ctl/sw/act, paintSide(), readout(), loop(), openLab(id, variant) applies `variants`
+ *   START                  first render, URL params (?page ?plain ?view ?lab ?selftest)
+ * Docs: docs/ARCHITECTURE.md, docs/CHANGE-GUIDE.md.
+ */
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
@@ -634,3 +654,5 @@ layout(); render();
 if (params.get('plain') === '1') setPlain(true);
 else if (params.get('view') !== 'flat') set3D(true);
 if (params.get('lab') && LABS[params.get('lab')]) openLab(params.get('lab'));
+// ?selftest=1 walks every page, hint drawer and lab variant and reports errors (js/selftest.js, tools/e2e.mjs)
+if (params.get('selftest') === '1') import('./selftest.js').then(m => setTimeout(() => m.runSelfTest({ fast: params.get('fast') === '1' }), 1500));
