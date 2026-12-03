@@ -23,7 +23,8 @@ export async function runSelfTest({ fast = false } = {}) {
   // 1. pages and hints
   for (let p = 1; p <= MAXP; p++) {
     where = `page ${p}`; Z.goTo(p); await sleep(120);
-    const flags = document.querySelectorAll('.tabs .tab.hint').length;
+    const half = [...document.querySelectorAll('#R, #L')].find(el => +el.querySelector('img')?.dataset.n === p);
+    const flags = half ? half.querySelectorAll('.tabs .tab.hint').length : 0;
     if (flags) { Z.openHints(p); await sleep(60); if (!document.querySelectorAll('#hlist .q').length) errors.push(`[page ${p}] hints flag but the drawer is empty`); }
   }
   say(`pages 1..${MAXP} visited`);
