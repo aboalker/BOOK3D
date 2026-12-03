@@ -85,13 +85,13 @@ export default {
     { k: 'd', l: 'أغيّر طول ذراع المزدوجة d', min: 0, max: .8, step: .01, u: 'm' },
   ],
   sw: [
-    { k: 'sel2', on: 'أضبط العزقة الثانية', off: 'أضبط العزقة الأولى', flip: true },
+    { k: 'sel2', on: 'أضبط العزقة الثانية', off: 'أضبط العزقة الأولى', flip: true, show: st => st.scene === 'bolts' },
     { k: 'push', l: 'أطبّق المزدوجة' },
     { k: 'one', l: 'أطبّق إحدى القوّتين فقط' },
   ],
   act: [
-    { l: 'أسجّل القياس', fn: 'record' },
-    { l: 'أمحو الجدول', fn: 'clearTable' },
+    { l: 'أسجّل القياس', fn: 'record', show: st => st.scene === 'bolts' },
+    { l: 'أمحو الجدول', fn: 'clearTable', show: st => st.scene === 'bolts' },
     { l: 'العزقتان والساقان', fn: 'showBolts' },
     { l: 'مقود السيارة', fn: 'showWheel' },
     { l: 'أعيد التجربة', fn: 'reset' },

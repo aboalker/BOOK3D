@@ -125,7 +125,7 @@ const LAB = {
   sw: [{ k: 'run', on: 'أوقف اهتزاز المنبع', off: 'أجعل المنبع يهتزّ', flip: true }, { k: 'slow', l: 'حركة بطيئة' }],
   act: [
     { l: 'حبل مرن', fn: 'rope' }, { l: 'سطح الماء', fn: 'water' }, { l: 'نابض خفيف', fn: 'spring' }, { l: 'مسطرة ووتر مشدود', fn: 'string' },
-    { l: 'أتقدّم ربع دور', fn: 'quarter' }, { l: 'من البداية', fn: 'restart' },
+    { l: 'أتقدّم ربع دور', fn: 'quarter', show: st => st.scene === 'string' }, { l: 'من البداية', fn: 'restart' },
   ],
   goal: null,
   variants: {
