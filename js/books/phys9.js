@@ -92,6 +92,8 @@ export const PAGE_LAB = {
   88: ['pendulum', 'observe', 'الحركة الاهتزازية'], 89: ['pendulum', 'experiment', 'الدور والتواتر'], 90: ['pendulum', 'experiment'], 91: ['pendulum', 'experiment'],
   93: ['waves', 'rope', 'موجة في حبل'], 94: ['waves', 'water', 'سطح الماء'], 95: ['waves', 'spring', 'النابض'],
   96: ['sound', 'bell', 'الناقوس الزجاجي'], 97: ['sound', 'vacuum'], 98: ['sound', 'race', 'سرعة الصوت'],
+  // Unit 6
+  192: ['radiation', 'nucleus', 'نواة الكربون'], 193: ['radiation', 'isotopes', 'النظائر'], 194: ['radiation', 'field', 'انحراف الإشعاعات'], 195: ['radiation', 'shield', 'النفوذيّة'],
   99: ['waves', 'wavelength', 'طول الموجة'], 100: ['waves', 'solved', 'تطبيق محلول'],
   102: ['waves', 'solved'], 103: ['waves', 'wavelength'], 104: ['waves', 'transverse'], 105: ['waves', 'wavelength'],
 };
