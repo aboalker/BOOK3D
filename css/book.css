@@ -351,3 +351,6 @@ body.b3d #stage.reading ~ #readHint{display:flex}
 @media (max-width:760px){#readHint{bottom:84px;font-size:12.5px}}
 #labTip{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,calc(-100% - 16px));background:var(--z-float);color:var(--z-paper);padding:7px 14px;border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .15s;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
 #labTip.show{opacity:1}
+/* short landscape phones: one compact row of page actions, never two stacked rows over the book */
+@media (max-height:520px){ #pageActs{top:48px;flex-wrap:nowrap;gap:6px} #pageActs .pa{padding:3px 4px 3px 9px;gap:4px;font-size:11.5px;white-space:nowrap} #pageActs button{height:28px;font-size:13px;padding:0 10px;white-space:nowrap} }
+#pageActs button{white-space:nowrap}
