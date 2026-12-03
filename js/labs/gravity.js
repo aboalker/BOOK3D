@@ -169,7 +169,7 @@ function buildPlate(g, st, ctx) {
   const plateMesh = named(new THREE.Mesh(plateGeo(), woodM), 'قطعة خشب مستوية غير منتظمة الشكل'); plateMesh.castShadow = plateMesh.receiveShadow = true; plate.add(plateMesh);
   const eyeM = mat(0x8a6a2c, { metalness: .8, roughness: .35 });
   const eyeGeo = new THREE.TorusGeometry(HR + .012, .014, 8, 24);
-  const hitM = new THREE.MeshBasicMaterial({ visible: false });
+  const hitM = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
   const holeHits = [];
   const addHole = (k, h) => {
     const nm = k === 'C' ? 'ثقب في مركز الثقل C' : `الثقب ${k}`;

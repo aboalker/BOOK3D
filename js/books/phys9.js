@@ -59,8 +59,11 @@ export const PAGE_LAB = {
   68: ['potential', 'm1', 'التجربة'], 69: ['potential', 'h2', 'التجربة'], 70: ['potential', 'bow', 'القوس'],
   71: ['energy', 'fall', 'الطاقة الميكانيكية'], 72: ['energy', 'coaster', 'العربة'], 73: ['energy', 'swing', 'الأرجوحة'],
   // Unit 3
-  88: ['pendulum'], 89: ['pendulum'], 90: ['pendulum'],
-  93: ['waves'], 94: ['waves'], 95: ['waves'], 96: ['sound'], 97: ['sound'], 98: ['sound'], 99: ['waves'], 100: ['waves'],
+  88: ['pendulum', 'observe', 'لاحظ الحركة الاهتزازية'], 89: ['pendulum', 'experiment', 'جرّب قياس الدور والتواتر'], 90: ['pendulum', 'experiment'], 91: ['pendulum', 'experiment'],
+  93: ['waves', 'rope', 'ولّد موجة في حبل'], 94: ['waves', 'water', 'ورقة على سطح الماء'], 95: ['waves', 'spring', 'الموجة الطولية في النابض'],
+  96: ['sound', 'bell', 'جرّب الناقوس الزجاجي'], 97: ['sound', 'vacuum'], 98: ['sound', 'race', 'سرعة الصوت في الأوساط'],
+  99: ['waves', 'wavelength', 'طول الموجة ربع دور بربع دور'], 100: ['waves', 'solved', 'التطبيق المحلول'],
+  102: ['waves', 'solved'], 103: ['waves', 'wavelength'], 104: ['waves', 'transverse'], 105: ['waves', 'wavelength'],
 };
 
 // g = lesson group: labs of the same group share the mode switcher in the lab panel
