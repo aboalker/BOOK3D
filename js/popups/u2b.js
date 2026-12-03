@@ -153,7 +153,7 @@ function buildBowling(g, s) {
       const zb = .4 - (u / 1.5) * (.4 - zHit + .05);
       if (u < 4) {
         bl.position.z = Math.max(-.47, zb); bl.rotation.x -= dt * 9;
-        bl.position.y = .075 - (zb < -.47 ? (-.47 - zb) * 1.5 : 0);
+        bl.position.y = Math.max(-.03, .075 - (zb < -.47 ? (-.47 - zb) * 1.5 : 0));
         bl.scale.setScalar(zb < -.56 ? .001 : 1);
       } else { bl.position.set(0, .075, .4); bl.scale.setScalar(Math.min(1, (u - 4) * 2 + .001)); }
       const th = u - 1.42;   // time since impact
@@ -163,8 +163,8 @@ function buildBowling(g, s) {
         if (u < 4.2) {
           const ang = Math.atan2(dx * 1.6 + (i % 2 ? .2 : -.2), -.6 - Math.abs(dz));
           p.rotation.set(0, 0, 0);
-          p.rotation.y = ang; p.rotateX(-easeIO(k) * PI / 2);
-          p.position.set(b.x + Math.sin(ang) * -.07 * k, b.y + .025 * k, b.z + Math.cos(ang) * -.07 * k);
+          p.rotation.y = ang; p.rotateX(easeIO(k) * PI / 2);
+          p.position.set(b.x + Math.sin(ang) * .05 * k, b.y + .025 * k, b.z + Math.cos(ang) * .05 * k);
         } else { p.rotation.set(0, 0, 0); p.position.set(b.x, b.y + .25 * (1 - easeIO(clamp((u - 4.2) / .7, 0, 1))), b.z); }
       });
     },
@@ -179,7 +179,7 @@ function chute(path, w, wall, material, n = 80) {
   const prof = [[-w / 2, wall], [-w / 2, 0], [w / 2, 0], [w / 2, wall]];
   const pos = [], idx = [], P = V(), T = V(), N = V();
   for (let i = 0; i <= n; i++) {
-    path.getPointAt(i / n, P); path.getTangentAt(i / n, T); N.set(-T.y, T.x, 0).normalize();
+    path.getPointAt(i / n, P); path.getTangentAt(i / n, T); N.set(T.y, -T.x, 0).normalize();
     prof.forEach(([z, o]) => pos.push(P.x + N.x * o, P.y + N.y * o, z));
   }
   for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j, b = a + 4; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -215,7 +215,7 @@ function buildSlide(g, s) {
       if (u < .5) { path.getPointAt(0, P); bl.position.set(P.x - .01, P.y + .03, 0); box.position.x = -.37; return; }
       const tt = u - .5, a = 1.3, sl = clamp(.5 * a * tt * tt, 0, L);   // accelerates down the slide (no initial speed)
       if (sl < L) {
-        path.getPointAt(sl / L, P); path.getTangentAt(sl / L, T); N.set(-T.y, T.x, 0);
+        path.getPointAt(sl / L, P); path.getTangentAt(sl / L, T); N.set(T.y, -T.x, 0);
         bl.position.set(P.x + N.x * .03, P.y + N.y * .03, 0); bl.rotation.z += dt * 12; box.position.x = -.37;
       } else {
         const t2 = tt - Math.sqrt(2 * L / a), k = clamp(t2 / .8, 0, 1), d = slide * (1 - (1 - k) * (1 - k));
