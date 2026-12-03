@@ -54,7 +54,7 @@ export const PAGE_LAB = {
   48: ['couple', 'table', 'أملأ الجدول'], 49: ['couple', 'solved', 'تطبيق محلول'], 51: ['couple', 'wheel'],
   53: ['gravity', 'plate', 'مركز الثقل'], 54: ['gravity', 'shapes', 'الأجسام المتناظرة'],
   55: ['equilibrium', 'disc', 'القرص'], 56: ['equilibrium', 'rope', 'شدّ الحبل'], 57: ['equilibrium', 'weights', 'القرص والأثقال'],
-  58: ['equilibrium', 'kinds', 'أنواع التوازن'], 59: ['equilibrium', 'kinds'], 60: ['equilibrium', 'seesaw', 'الأرجوحة'], 61: ['equilibrium', 'bar', 'الساق AB'],
+  58: ['equilibrium', 'kinds', 'أنواع التوازن'], 59: ['equilibrium', 'kinds'], 60: ['equilibrium', 'seesaw', 'الأرجوحة'],
   64: ['kinetic', 'light', 'التجربة'], 65: ['kinetic', 'heavy', 'التجربة'], 66: ['kinetic', 'angle', 'النشاط'], 67: ['kinetic', 'solved', 'تطبيق محلول'],
   68: ['potential', 'm1', 'التجربة'], 69: ['potential', 'h2', 'التجربة'], 70: ['potential', 'bow', 'القوس'],
   71: ['energy', 'fall', 'الطاقة الميكانيكية'], 72: ['energy', 'coaster', 'العربة'], 73: ['energy', 'swing', 'الأرجوحة'],
