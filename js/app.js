@@ -532,7 +532,7 @@ function buildModes(id) {
   requestAnimationFrame(placeInd);
 }
 function placeInd() { const on = $('#modes button.on'), ind = $('#modes .ind'); if (on && ind) { ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; } }
-const fmt = v => { if (!v) return '0'; const a = Math.abs(v); return a >= .01 && a < 1e5 ? String(+v.toPrecision(3)) : sci(v); };
+const fmt = v => { if (!v) return '0'; const a = Math.abs(v); if (a >= 1e5 && a < 1e8 && Math.abs(v - Math.round(v)) < 1e-6) return String(Math.round(v)); return a >= .01 && a < 1e5 ? String(+v.toPrecision(3)) : sci(v); };
 function buildSide(M) {
   const st = STATE[X.id], side = $('#side'); goalDone = null;
   side.innerHTML = `<h2>${M.title}</h2><p class="lead">${M.lead}</p>
@@ -543,7 +543,7 @@ function buildSide(M) {
     <div class="readout"><div class="cap" id="cOut"></div><div class="big" id="bOut"></div><div class="f" id="fOut"></div>
       <div class="meter"><i id="mOut"></i>${M.goal ? '<b></b>' : ''}</div><div class="earth" id="eOut"></div><div class="note" id="nOut"></div></div>
     ${M.goal ? '<div class="goal" id="goal"></div>' : ''}
-    <div class="hintline">اسحب لتدور حول التجربة، وقرّب بإصبعين أو بعجلة الفأرة. يمكنك فتح الدارة وإغلاقها بالضغط على القاطعة نفسها.</div>`;
+    <div class="hintline">اسحب لتدور حول التجربة، وقرّب بإصبعين أو بعجلة الفأرة.${'on' in st ? ' يمكنك فتح الدارة وإغلاقها بالضغط على القاطعة نفسها.' : ''}</div>`;
   (M.ctl || []).forEach(c => {
     const r = $('#r_' + c.k), n = $('#n_' + c.k);
     const show = () => { n.value = st[c.k]; r.value = st[c.k]; r.style.setProperty('--v', ((st[c.k] - c.min) / (c.max - c.min) * 100) + '%'); };
@@ -555,7 +555,7 @@ function buildSide(M) {
   });
   side.querySelectorAll('.sw button[data-k]').forEach(b => {
     const s = M.sw.find(x => x.k === b.dataset.k);
-    const paint = () => { if (s.flip) b.textContent = st[s.k] ? s.on : s.off; else b.classList.toggle('on', !!st[s.k]); };
+    const paint = b._paint = () => { if (s.flip) b.textContent = st[s.k] ? s.on : s.off; else b.classList.toggle('on', !!st[s.k]); };
     paint(); b.onclick = () => { st[s.k] = !st[s.k]; paint(); if (M.rebuild?.includes(s.k)) queueRebuild(); };
   });
   side.querySelectorAll('.sw button[data-a]').forEach(b => b.onclick = () => { X.sim[b.dataset.a]?.(); paintSide(); });
@@ -567,6 +567,7 @@ function paintSide() {
   const st = STATE[X.id], pw = $('#power');
   if (pw) { pw.classList.toggle('on', st.on); pw.querySelector('.t').innerHTML = st.on ? 'الدارة مغلقة<small>يمر تيار في الدارة</small>' : 'الدارة مفتوحة<small>لا يمر تيار</small>'; }
   const M = mods[X.id];
+  document.querySelectorAll('#side .sw button[data-k]').forEach(b => b._paint?.());
   (M.ctl || []).forEach(c => { const n = $('#n_' + c.k), r = $('#r_' + c.k); if (n && document.activeElement !== n) { n.value = st[c.k]; r.value = st[c.k]; r.style.setProperty('--v', ((st[c.k] - c.min) / (c.max - c.min) * 100) + '%'); } });
 }
 let rebuildQ = false;
