@@ -16,32 +16,32 @@ const G = 10, DEG = 180 / Math.PI;
 let S = null;
 
 const VARIANTS = {
-  book: { state: { scene: 'book', W: 1.5 }, caption: 'الكتاب ساكن على سطح الطاولة. غيّر شدّة ثقله، أو ارفعه ثم اتركه، وراقب القوّتين W⃗ و R⃗.' },
+  book: { state: { scene: 'book', W: 1.5 }, caption: 'الكتاب ساكن على سطح الطاولة. غيّر شدّة ثقله، أو ارفعه ثم اتركه، وراقب القوّتين W و R.' },
   disc: { state: { scene: 'disc', p1: 15, p2: 30, pd1: 20, pd2: 10 }, caption: 'قرص يمكنه أن يدور حول محور دوران (Δ) عمودي على مستويه ومارّ من مركزه. غيّر القوّتين أو ذراعيهما وراقب القرص.' },
   rope: { state: { scene: 'rope', r1: 130, r2: 160, r3: 155, r4: 135, r5: 160, r6: 150 }, caption: 'في لعبة شدّ الحبل يأخذ كلّ فريق بشدّ الحبل إلى جهته. غيّر شدّة قوّة أحد اللاعبين وراقب الحلقة.' },
   weights: { state: { scene: 'weights', w1: 45, w2: 50, w3: 100, wd1: 5, wd2: 2.5, wd3: 3.5 }, caption: 'قرص متجانس تؤثّر فيه ثلاث قوى في النقاط a وb وc. غيّر الأثقال أو أبعاد خيوطها عن المحور وراقب القرص.' },
   kinds: { state: { scene: 'kinds' }, caption: 'أعلّق المسطرة المثقّبة من أحد ثقوبها، ثم أزيحها قليلاً وأتركها. يمكنك سحب المسطرة بيدك.' },
   seesaw: { state: { scene: 'seesaw', m1: 20, s1: 1.5, m2: 15, s2: 2, m3: 30, s3: 1 }, caption: 'على أيّ بُعد يجب أن يجلس الطفل الثالث في الطرف الآخر من الأرجوحة بحيث يتحقّق التوازن؟' },
-  bar: { state: { scene: 'bar', b1: 20, b2: 10, b3: 5, brev: false }, caption: 'ساق أفقيّة متجانسة AB قابلة للدوران حول محور Δ مارّ من منتصفها. اعكس جهة القوّة F⃗2 وراقب الساق.' },
+  bar: { state: { scene: 'bar', b1: 20, b2: 10, b3: 5, brev: false }, caption: 'ساق أفقيّة متجانسة AB قابلة للدوران حول محور Δ مارّ من منتصفها. اعكس جهة القوّة F₂ وراقب الساق.' },
 };
 const ORDER = ['book', 'disc', 'rope', 'weights', 'kinds', 'seesaw', 'bar'];
 const NAMES = { book: 'الكتاب على الطاولة', disc: 'القرص والقوّتان', rope: 'لعبة شدّ الحبل', weights: 'القرص المتجانس والأثقال', kinds: 'أنواع التوازن', seesaw: 'أرجوحة التوازن', bar: 'الساق الأفقيّة AB' };
 const nextOf = sc => ORDER[(ORDER.indexOf(sc) + 1) % ORDER.length];
 
-const COND_LEAD = 'شرط التوازن الانسحابيّ: تنعدم محصّلة القوى الخارجيّة المؤثّرة فيه ΣF⃗ = 0⃗. شرط التوازن الدورانيّ: تنعدم محصّلة عزوم القوى الخارجيّة المؤثّرة فيه ΣΓ = 0.';
+const COND_LEAD = 'شرط التوازن الانسحابيّ: تنعدم محصّلة القوى الخارجيّة المؤثّرة فيه ΣF = 0. شرط التوازن الدورانيّ: تنعدم محصّلة عزوم القوى الخارجيّة المؤثّرة فيه ΣΓ = 0.';
 const TXT = {
   book: { title: 'شرط التوازن الانسحابيّ: الكتاب على الطاولة', lead: 'ما القوى التي يخضع لها الكتاب على سطح الطاولة؟ يبقى الكتاب متوازناً (ساكناً) لأنّ شدّة قوّة ردّ الفعل تساوي شدّة ثقل الكتاب.',
     ctl: [{ k: 'W', l: 'شدّة ثقل الكتاب W', min: .5, max: 5, step: .1, u: 'N' }], sw: [], act: [{ l: 'أرفع الكتاب ثم أتركه', fn: 'lift' }] },
-  disc: { title: 'شرط التوازن الدورانيّ: القرص', lead: 'قرص يمكنه أن يدور حول محور دوران (Δ) ويخضع للقوّتين F⃗1 وF⃗2. يبقى القرص متوازناً عندما يساوي عزم القوّة F⃗1 عزم القوّة F⃗2، أي عندما تنعدم محصّلة عزوم القوى المؤثّرة فيه.',
-    ctl: [{ k: 'p1', l: 'شدّة القوّة F1', min: 0, max: 40, step: 1, u: 'N' }, { k: 'pd1', l: 'ذراع القوّة d1', min: 4, max: 24, step: 1, u: 'cm' }, { k: 'p2', l: 'شدّة القوّة F2', min: 0, max: 60, step: 1, u: 'N' }, { k: 'pd2', l: 'ذراع القوّة d2', min: 4, max: 24, step: 1, u: 'cm' }],
+  disc: { title: 'شرط التوازن الدورانيّ: القرص', lead: 'قرص يمكنه أن يدور حول محور دوران (Δ) ويخضع للقوّتين F₁ وF₂. يبقى القرص متوازناً عندما يساوي عزم القوّة F₁ عزم القوّة F₂، أي عندما تنعدم محصّلة عزوم القوى المؤثّرة فيه.',
+    ctl: [{ k: 'p1', l: 'شدّة القوّة F₁', min: 0, max: 40, step: 1, u: 'N' }, { k: 'pd1', l: 'ذراع القوّة d₁', min: 4, max: 24, step: 1, u: 'cm' }, { k: 'p2', l: 'شدّة القوّة F₂', min: 0, max: 60, step: 1, u: 'N' }, { k: 'pd2', l: 'ذراع القوّة d₂', min: 4, max: 24, step: 1, u: 'cm' }],
     sw: [], act: [{ l: 'أعيد القرص إلى وضعه', fn: 'again' }] },
-  rope: { title: 'تطبيق محلول: لعبة شدّ الحبل', lead: 'قوى الفريق الأول على حامل واحد وبجهة واحدة، وكذلك قوى الفريق الثاني. القوّتان F⃗′ وF⃗″ على حامل واحد وبجهتين متعاكستين، فتبقى الحلقة متوازنة إذا انعدمت محصّلة القوى الخارجيّة المؤثّرة فيها.',
-    ctl: [['r1', 'زينة F1'], ['r2', 'صلاح F2'], ['r3', 'مازن F3'], ['r4', 'فيروز F4'], ['r5', 'سمير F5'], ['r6', 'مراد F6']].map(([k, l]) => ({ k, l, min: 0, max: 300, step: 5, u: 'N' })),
+  rope: { title: 'تطبيق محلول: لعبة شدّ الحبل', lead: 'قوى الفريق الأول على حامل واحد وبجهة واحدة، وكذلك قوى الفريق الثاني. القوّتان F′ وF″ على حامل واحد وبجهتين متعاكستين، فتبقى الحلقة متوازنة إذا انعدمت محصّلة القوى الخارجيّة المؤثّرة فيها.',
+    ctl: [['r1', 'زينة F₁'], ['r2', 'صلاح F₂'], ['r3', 'مازن F₃'], ['r4', 'فيروز F₄'], ['r5', 'سمير F₅'], ['r6', 'مراد F₆']].map(([k, l]) => ({ k, l, min: 0, max: 300, step: 5, u: 'N' })),
     sw: [], act: [{ l: 'أعيد الحلقة إلى المنتصف', fn: 'again' }] },
-  weights: { title: 'تطبيق محلول: قرص متجانس وثلاث قوى', lead: 'قرص متجانس تؤثّر فيه ثلاث قوى F⃗1 وF⃗2 وF⃗3 في النقاط a وb وc. أحدّد طول ذراع كلّ قوّة، وأحسب عزمها، ثم أحسب العزم المحصّل للقوى المؤثّرة في القرص.',
-    ctl: [{ k: 'w1', l: 'شدّة القوّة F1 في النقطة a', min: 0, max: 150, step: 5, u: 'N' }, { k: 'wd1', l: 'ذراع القوّة d1', min: 0, max: 5.5, step: .5, u: 'cm' },
-      { k: 'w2', l: 'شدّة القوّة F2 في النقطة b', min: 0, max: 150, step: 5, u: 'N' }, { k: 'wd2', l: 'ذراع القوّة d2', min: 0, max: 5.5, step: .5, u: 'cm' },
-      { k: 'w3', l: 'شدّة القوّة F3 في النقطة c', min: 0, max: 150, step: 5, u: 'N' }, { k: 'wd3', l: 'ذراع القوّة d3', min: 0, max: 5.5, step: .5, u: 'cm' }],
+  weights: { title: 'تطبيق محلول: قرص متجانس وثلاث قوى', lead: 'قرص متجانس تؤثّر فيه ثلاث قوى F₁ وF₂ وF₃ في النقاط a وb وc. أحدّد طول ذراع كلّ قوّة، وأحسب عزمها، ثم أحسب العزم المحصّل للقوى المؤثّرة في القرص.',
+    ctl: [{ k: 'w1', l: 'شدّة القوّة F₁ في النقطة a', min: 0, max: 150, step: 5, u: 'N' }, { k: 'wd1', l: 'ذراع القوّة d₁', min: 0, max: 5.5, step: .5, u: 'cm' },
+      { k: 'w2', l: 'شدّة القوّة F₂ في النقطة b', min: 0, max: 150, step: 5, u: 'N' }, { k: 'wd2', l: 'ذراع القوّة d₂', min: 0, max: 5.5, step: .5, u: 'cm' },
+      { k: 'w3', l: 'شدّة القوّة F₃ في النقطة c', min: 0, max: 150, step: 5, u: 'N' }, { k: 'wd3', l: 'ذراع القوّة d₃', min: 0, max: 5.5, step: .5, u: 'cm' }],
     sw: [], act: [{ l: 'أعيد القرص إلى وضعه', fn: 'again' }] },
   kinds: { title: 'أنواع توازن الجسم الصلب', lead: 'أعلّق المسطرة المثقّبة إلى محور دوران أفقيّ ثابت، وأحدّد موضع مركز الثقل C بالنسبة لنقطة التعليق O، ثم أزيحها قليلاً عن وضع توازنها وأتركها: التوازن المستقرّ، والتوازن القلق، والتوازن المطلق.',
     ctl: [], sw: [], act: [{ l: 'أعلّق المسطرة من طرفها العلويّ', fn: 'hangTop' }, { l: 'أدوّر المسطرة 180°', fn: 'turn180' }, { l: 'أعلّق المسطرة من مركز ثقلها', fn: 'hangC' }, { l: 'أزيح المسطرة قليلاً وأتركها', fn: 'nudge' }] },
@@ -50,9 +50,9 @@ const TXT = {
       { k: 'm2', l: 'كتلة الطفل الثاني', min: 10, max: 50, step: 1, u: 'kg' }, { k: 's2', l: 'بُعده عن محور الدوران', min: .5, max: 2.4, step: .1, u: 'm' },
       { k: 'm3', l: 'كتلة الطفل الثالث', min: 10, max: 50, step: 1, u: 'kg' }, { k: 's3', l: 'بُعده عن محور الدوران', min: .5, max: 2.4, step: .1, u: 'm' }],
     sw: [], act: [{ l: 'أعيد الأرجوحة أفقيّة ثم أتركها', fn: 'again' }] },
-  bar: { title: 'المسألة الثانية: الساق الأفقيّة AB', lead: 'ساق أفقيّة متجانسة AB طولها 2 m قابلة للدوران حول محور Δ عموديّ على مستويها ومارّ من منتصفها، تخضع للقوى F⃗1 وF⃗2 وF⃗3. أحسب طول ذراع كلّ قوّة وعزمها ومحصّلة العزوم، ثم أعكس جهة القوّة F⃗2.',
-    ctl: [{ k: 'b1', l: 'شدّة القوّة F1', min: 0, max: 40, step: 1, u: 'N' }, { k: 'b2', l: 'شدّة القوّة F2', min: 0, max: 40, step: 1, u: 'N' }, { k: 'b3', l: 'شدّة القوّة F3', min: 0, max: 20, step: 1, u: 'N' }],
-    sw: [{ k: 'brev', on: 'أعيد جهة القوّة F⃗2', off: 'أعكس جهة القوّة F⃗2', flip: true }], act: [{ l: 'أعيد الساق إلى وضعها', fn: 'again' }] },
+  bar: { title: 'المسألة الثانية: الساق الأفقيّة AB', lead: 'ساق أفقيّة متجانسة AB طولها 2 m قابلة للدوران حول محور Δ عموديّ على مستويها ومارّ من منتصفها، تخضع للقوى F₁ وF₂ وF₃. أحسب طول ذراع كلّ قوّة وعزمها ومحصّلة العزوم، ثم أعكس جهة القوّة F₂.',
+    ctl: [{ k: 'b1', l: 'شدّة القوّة F₁', min: 0, max: 40, step: 1, u: 'N' }, { k: 'b2', l: 'شدّة القوّة F₂', min: 0, max: 40, step: 1, u: 'N' }, { k: 'b3', l: 'شدّة القوّة F₃', min: 0, max: 20, step: 1, u: 'N' }],
+    sw: [{ k: 'brev', on: 'أعيد جهة القوّة F₂', off: 'أعكس جهة القوّة F₂', flip: true }], act: [{ l: 'أعيد الساق إلى وضعها', fn: 'again' }] },
 };
 const cur = () => (S || { scene: 'kinds' }).scene;
 const txt = () => TXT[cur()] || TXT.kinds;
@@ -146,7 +146,7 @@ function sceneBook(g, st) {
   const book = named(new THREE.Group(), 'الكتاب'); g.add(book);
   const cover = new THREE.Mesh(new RoundedBoxGeometry(1.2, .26, .85, 3, .03), mat(0x1f6fb5, { roughness: .45 })); cover.position.y = .13; book.add(cover);
   const pages = new THREE.Mesh(new THREE.BoxGeometry(1.12, .2, .8), mat(0xf3efe4, { roughness: .9 })); pages.position.set(.05, .13, 0); book.add(pages);
-  const W = force(g, 'ثقل الكتاب W⃗', 'W'), R = force(g, 'قوّة ردّ فعل الطاولة R⃗', 'R');
+  const W = force(g, 'ثقل الكتاب W', 'W'), R = force(g, 'قوّة ردّ فعل الطاولة R', 'R');
   let h = 0, vy = 0;
   return {
     cam: [3.4, 4.6, 8.2], target: [0, 2.2, 0],
@@ -161,8 +161,8 @@ function sceneBook(g, st) {
     readout() {
       const R0 = h === 0 ? st.W : 0;
       return { cap: 'شدّة قوّة ردّ فعل الطاولة R', value: R0, unit: 'N', formula: h === 0 ? `R = W = ${num(st.W)}` : 'R',
-        note: h === 0 ? 'يبقى الكتاب على سطح الطاولة متوازناً (ساكناً) لأنّ شدّة قوّة ردّ الفعل تساوي شدّة ثقل الكتاب، أي أنّ محصّلة القوى المؤثّرة في الكتاب معدومة: ΣF⃗ = R⃗ + W⃗ = 0⃗.'
-          : 'لا تؤثّر الطاولة في الكتاب وهو في الهواء، فمحصّلة القوى المؤثّرة فيه تساوي W⃗ وليست معدومة: لا يتوازن الكتاب فيسقط.' };
+        note: h === 0 ? 'يبقى الكتاب على سطح الطاولة متوازناً (ساكناً) لأنّ شدّة قوّة ردّ الفعل تساوي شدّة ثقل الكتاب، أي أنّ محصّلة القوى المؤثّرة في الكتاب معدومة.'
+          : 'لا تؤثّر الطاولة في الكتاب وهو في الهواء، فمحصّلة القوى المؤثّرة فيه هي ثقله W، وهي غير معدومة: لا يتوازن الكتاب فيسقط.' };
     },
   };
 }
@@ -176,7 +176,7 @@ function sceneBook(g, st) {
 function rigid(g, st, cfg) {
   const { C, scale, forces, I, sig, damp = 2 } = cfg;
   let th = 0, w = 0;
-  const R = force(g, 'قوّة ردّ فعل المحور R⃗', 'R');
+  const R = force(g, 'قوّة ردّ فعل المحور R', 'R');
   const toW = (x, y, out) => { const c = Math.cos(th), s = Math.sin(th); return out.set(C.x + (x * c - y * s) * scale, C.y + (x * s + y * c) * scale, C.z); };
   const fdir = (f, out) => { if (f.type === 'weight') return out.set(0, -1); const [dx, dy] = f.dir(); const c = Math.cos(th), s = Math.sin(th); return out.set(dx * c - dy * s, dx * s + dy * c); };
   const d2 = new THREE.Vector2();
@@ -206,7 +206,7 @@ function rigid(g, st, cfg) {
   return api;
 }
 function rotNote(tot, body, th) {
-  if (Math.abs(tot) < 5e-4) return `محصّلة عزوم القوى المؤثّرة في ${body} معدومة، فيبقى ساكناً (متوازناً): شرط التوازن الدورانيّ محقّق. ويؤثّر المحور Δ بقوّة R⃗ تنعدم معها محصّلة القوى الخارجيّة: شرط التوازن الانسحابيّ محقّق.`;
+  if (Math.abs(tot) < 5e-4) return `محصّلة عزوم القوى المؤثّرة في ${body} معدومة، فيبقى ساكناً (متوازناً): شرط التوازن الدورانيّ محقّق. ويؤثّر المحور Δ بقوّة R تنعدم معها محصّلة القوى الخارجيّة: شرط التوازن الانسحابيّ محقّق.`;
   return `محصّلة عزوم القوى غير معدومة، فيدور ${body} ${rotDir(tot)}: شرط التوازن الدورانيّ غير محقّق.`;
 }
 
@@ -220,9 +220,9 @@ function sceneDisc(g, st, ctx) {
   const f1 = { F: () => st.p1, p: () => [st.pd1 / 100 * Math.SQRT1_2, st.pd1 / 100 * Math.SQRT1_2], dir: () => [Math.SQRT1_2, -Math.SQRT1_2] };
   const f2 = { F: () => st.p2, p: () => [-st.pd2 / 100, 0], dir: () => [0, -1] };
   const body = rigid(g, st, { C, scale: 1 / SC * 100, forces: [f1, f2], I: () => .6, sig: () => [st.p1, st.p2, st.pd1, st.pd2].join(), flen: F => .3 + F * .035, damp: 1.6 });
-  const A1 = force(g, 'القوّة F⃗1', 'F', '1'), A2 = force(g, 'القوّة F⃗2', 'F', '2');
-  const D1 = dashed(g, 'ذراع القوّة d1', 0x1d1d1f), D2 = dashed(g, 'ذراع القوّة d2', 0x1d1d1f);
-  const l1 = badge('d1', '#3b3b3b', .3), l2 = badge('d2', '#3b3b3b', .3); g.add(l1, l2); named(l1, 'ذراع القوّة d1'); named(l2, 'ذراع القوّة d2');
+  const A1 = force(g, 'القوّة F₁', 'F', '1'), A2 = force(g, 'القوّة F₂', 'F', '2');
+  const D1 = dashed(g, 'ذراع القوّة d₁', 0x1d1d1f), D2 = dashed(g, 'ذراع القوّة d₂', 0x1d1d1f);
+  const l1 = badge('d1', '#3b3b3b', .3), l2 = badge('d2', '#3b3b3b', .3); g.add(l1, l2); named(l1, 'ذراع القوّة d₁'); named(l2, 'ذراع القوّة d₂');
   const p = V(), q = V(), dd = new THREE.Vector2(), O = V(C.x, C.y, C.z + .1);
   shadows(g);
   return {
@@ -239,8 +239,8 @@ function sceneDisc(g, st, ctx) {
     },
     readout() {
       const g1 = body.gam(f1) / 100, g2 = body.gam(f2) / 100, tot = Math.abs(g1 + g2) < 5e-4 ? 0 : g1 + g2;
-      return { cap: 'محصّلة عزوم القوى حول محور الدوران (Δ)', value: tot, unit: 'm.N', formula: `Γ = Γ1 + Γ2 = ${sum([g1, g2])}`,
-        note: tot === 0 ? 'يبقى القرص متوازناً لأنّ عزم القوّة F⃗1 يساوي عزم القوّة F⃗2 (بجهتين متعاكستين)، أي أنّ محصّلة عزوم القوى المؤثّرة في القرص معدومة.' : rotNote(tot, 'القرص', body.th) };
+      return { cap: 'محصّلة عزوم القوى حول محور الدوران (Δ)', value: tot, unit: 'm.N', formula: `Γ = Γ₁ + Γ₂ = ${sum([g1, g2])}`,
+        note: tot === 0 ? 'يبقى القرص متوازناً لأنّ عزم القوّة F₁ يساوي عزم القوّة F₂ (بجهتين متعاكستين)، أي أنّ محصّلة عزوم القوى المؤثّرة في القرص معدومة.' : rotNote(tot, 'القرص', body.th) };
     },
   };
 }
@@ -272,12 +272,12 @@ function sceneWeights(g, st) {
   const tGeo = new THREE.CylinderGeometry(.015, .015, 1, 6);
   fs.forEach((f, i) => {
     f.thread = named(new THREE.Mesh(tGeo, threadM), 'خيط'); g.add(f.thread);
-    f.wt = named(new THREE.Group(), `ثقل شدّته F${i + 1}`); g.add(f.wt);
+    f.wt = named(new THREE.Group(), `ثقل شدّته F${'₁₂₃'[i]}`); g.add(f.wt);
     const body_ = new THREE.Mesh(new THREE.CapsuleGeometry(.36, .5, 6, 18), weightM); body_.scale.set(1, 1, .8); f.wt.add(body_);
     const hook = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, .22, 12), mat(0x2a2a2a)); hook.position.y = .52; f.wt.add(hook);
     f.tag = textSprite('', { size: 34, color: '#1d1d1f', w: 128, h: 64 }); f.tag.scale.set(.6, .3, 1); f.tag.position.set(0, 0, .4); f.wt.add(f.tag);
     f.shown = -1;
-    f.arrow = force(g, `القوّة F⃗${i + 1}`, 'F', String(i + 1));
+    f.arrow = force(g, `القوّة F${'₁₂₃'[i]}`, 'F', String(i + 1));
     f.lab = badge(f.k, '#3b3b3b', .26); named(f.lab, `النقطة ${f.k}`); g.add(f.lab);
   });
   const p = V(), WY = 1.15;
@@ -304,8 +304,8 @@ function sceneWeights(g, st) {
     },
     readout() {
       const gs = fs.map(f => body.gam(f) / 100), t0 = gs.reduce((a, b) => a + b, 0), tot = Math.abs(t0) < 5e-4 ? 0 : t0;
-      const parts = fs.map((f, i) => `d${i + 1} = ${num(body.arm(f) * 100, 2)} cm`).join('، ');
-      return { cap: 'العزم المحصّل للقوى المؤثّرة في القرص', value: tot, unit: 'm.N', formula: `Γ = Γ1 + Γ2 + Γ3 = ${sum(gs)}`,
+      const parts = fs.map((f, i) => `d${'₁₂₃'[i]} = ${num(body.arm(f) * 100, 2)} cm`).join('، ');
+      return { cap: 'العزم المحصّل للقوى المؤثّرة في القرص', value: tot, unit: 'm.N', formula: `Γ = Γ₁ + Γ₂ + Γ₃ = ${sum(gs)}`,
         note: `${parts}. ` + (tot === 0 ? 'يبقى القرص ساكناً (متوازناً) بسبب انعدام محصّلة عزوم القوى الخارجيّة المؤثّرة فيه (توازن دورانيّ).' : rotNote(tot, 'القرص', body.th))
           + ` قيمة عزم القوّة التي تدوّر القرص بجهة دوران عقارب الساعة ${signTxt(-1)}، وبعكسها ${signTxt(1)}.` };
     },
@@ -327,9 +327,9 @@ function sceneBar(g, st) {
   const f3 = { F: () => st.b3, p: () => [0, 0], dir: () => [0, -1] };
   const fs = [f1, f2, f3];
   const body = rigid(g, st, { C, scale: 1 / SC, forces: fs, I: () => 4, sig: () => [st.b1, st.b2, st.b3, st.brev].join(), flen: F => .3 + F * .05, damp: 1.2 });
-  const As = fs.map((f, i) => force(g, `القوّة F⃗${i + 1}`, 'F', String(i + 1)));
-  const arm1 = dashed(g, 'ذراع القوّة F⃗1', 0xc0392b), line1 = dashed(g, 'حامل القوّة F⃗1', 0x6b6b6b);
-  const ang = textSprite('30°', { size: 44, color: '#1d1d1f', w: 128, h: 64 }); ang.scale.set(.6, .3, 1); g.add(ang); named(ang, 'الزاوية بين حامل القوّة F⃗1 والساق');
+  const As = fs.map((f, i) => force(g, `القوّة F${'₁₂₃'[i]}`, 'F', String(i + 1)));
+  const arm1 = dashed(g, 'ذراع القوّة F₁', 0xc0392b), line1 = dashed(g, 'حامل القوّة F₁', 0x6b6b6b);
+  const ang = textSprite('30°', { size: 44, color: '#1d1d1f', w: 128, h: 64 }); ang.scale.set(.6, .3, 1); g.add(ang); named(ang, 'الزاوية بين حامل القوّة F₁ والساق');
   const p = V(), q = V(), dd = new THREE.Vector2(), O = V();
   shadows(g);
   return {
@@ -352,9 +352,8 @@ function sceneBar(g, st) {
     },
     readout() {
       const gs = fs.map(f => body.gam(f) / 100), t0 = gs.reduce((a, b) => a + b, 0), tot = Math.abs(t0) < 5e-4 ? 0 : t0;
-      const parts = fs.map((f, i) => `d${i + 1} = ${num(body.arm(f), 2)} m`).join('، ');
-      return { cap: 'محصّلة عزوم القوى المؤثّرة في الساق', value: tot, unit: 'm.N', formula: `Γ = Γ1 + Γ2 + Γ3 = ${sum(gs)}`,
-        note: `${parts}. ` + (tot === 0 ? 'لا تدور الساق لأنّ محصّلة عزوم القوى المؤثّرة فيها معدومة.' : rotNote(tot, 'الساق', body.th).replace('فيدور الساق', 'فتدور الساق')) };
+      return { cap: 'محصّلة عزوم القوى المؤثّرة في الساق', value: tot, unit: 'm.N', formula: 'Γ = Γ₁ + Γ₂ + Γ₃',
+        note: 'أحسب طول ذراع كلّ قوّة وعزمها حول محور الدوران، ثم محصّلة العزوم، وأتحقّق من نتيجتي بالمختبر. ' + (tot === 0 ? 'لا تدور الساق لأنّ محصّلة عزوم القوى المؤثّرة فيها معدومة.' : rotNote(tot, 'الساق', body.th).replace('فيدور الساق', 'فتدور الساق')) };
     },
   };
 }
@@ -370,10 +369,10 @@ function sceneRope(g, st) {
   const people = P.map(([n, x, k], i) => {
     const left = x < 0, p = person(left ? 0x3a7bd5 : 0xd5603a, 1.55); named(p, `${n} (الفريق ${left ? 'الأول' : 'الثاني'})`);
     p.position.x = x; p.rotation.y = left ? 0 : Math.PI; team.add(p);
-    const f = force(g, `قوّة ${n} F⃗${i + 1}`, 'F', String(i + 1), .7);
+    const f = force(g, `قوّة ${n} F${'₁₂₃₄₅₆'[i]}`, 'F', String(i + 1), .7);
     return { p, x, k, left, f };
   });
-  const Fp = force(g, 'محصّلة قوى الفريق الأول F⃗′', 'F', '′', 1.2), Fpp = force(g, 'محصّلة قوى الفريق الثاني F⃗″', 'F', '″', 1.2);
+  const Fp = force(g, 'محصّلة قوى الفريق الأول F′', 'F', '′', 1.2), Fpp = force(g, 'محصّلة قوى الفريق الثاني F″', 'F', '″', 1.2);
   let x = 0, v = 0;
   const sums = () => [st.r1 + st.r2 + st.r3, st.r4 + st.r5 + st.r6];
   shadows(g);
@@ -394,7 +393,7 @@ function sceneRope(g, st) {
     },
     readout() {
       const [a, b] = sums(), F = a - b;
-      const head = `F′ = F1 + F2 + F3 = ${a} N، F″ = F4 + F5 + F6 = ${b} N. `;
+      const head = `F′ = F₁ + F₂ + F₃ = ${a} N، F″ = F₄ + F₅ + F₆ = ${b} N. `;
       return { cap: 'شدّة محصّلة القوى الكلّيّة F', value: Math.abs(F), unit: 'N', formula: `F = F′ + F″ = ${a} − ${b}`,
         note: head + (F === 0 ? 'تبقى الحلقة متوازنة (ساكنة) بسبب انعدام محصّلة القوى الخارجيّة المؤثّرة فيها (توازن انسحابيّ).'
           : `محصّلة القوى غير معدومة، فتتحرّك الحلقة نحو الفريق ${F > 0 ? 'الأول' : 'الثاني'}: شرط التوازن الانسحابيّ غير محقّق.`) };
@@ -418,7 +417,7 @@ function sceneKinds(g, st, ctx) {
   const cDot = named(new THREE.Mesh(new THREE.SphereGeometry(.075, 14, 10), mat(0x3aa35a, { roughness: .4 })), 'مركز الثقل C'); cDot.position.z = .07; ruler.add(cDot);
   const cl = badge('C', '#2d2a6e', .28); cl.position.set(.45, 0, .1); named(cl, 'مركز الثقل C'); ruler.add(cl);
   const ol = badge('O', '#2d2a6e', .28); ol.position.set(PV.x - .5, PV.y + .35, .3); named(ol, 'نقطة التعليق O'); g.add(ol);
-  const W = force(g, 'الثقل W⃗', 'W'), R = force(g, 'قوّة ردّ فعل المحور R⃗', 'R');
+  const W = force(g, 'الثقل W', 'W'), R = force(g, 'قوّة ردّ فعل المحور R', 'R');
   let hole = HOLE, th = 0, w = 0, perched = false, moved = false, mode = 'top', flipped = false, nudged = false;
   const k2 = (2 * HL * M_PER_U) ** 2 / 12;
   const plane = new THREE.Plane(V(0, 0, 1), 0), hp = V(); let grab = 0, lastTh = 0;
@@ -460,7 +459,7 @@ function sceneKinds(g, st, ctx) {
       else if (moving) note = 'أزيحت المسطرة قليلاً عن وضع توازنها، فيعيدها ثقلها نحو وضعها الأصليّ.';
       else note = (nudged || moved || flipped) ? 'التوازن المستقرّ: محور دوران المسطرة فوق مركز ثقلها وعلى شاقول واحد، وإذا أزيحت قليلاً عن وضع توازنها تعود إلى وضعها الأصليّ.'
         : 'علّقت المسطرة من نقطة في طرفها العلويّ: مركز الثقل C تحت نقطة التعليق O. أزحها قليلاً واتركها.';
-      return { cap: 'طول ذراع الثقل W⃗ حول محور الدوران', value: d < .01 ? 0 : +d.toFixed(2), unit: 'cm', formula: '', note };
+      return { cap: 'طول ذراع الثقل W حول محور الدوران', value: d < .01 ? 0 : +d.toFixed(2), unit: 'cm', formula: '', note };
     },
   };
   return sim;
@@ -481,7 +480,7 @@ function sceneSeesaw(g, st) {
   });
   const kids = [['m1', 's1', -1, 0x3a7bd5, 'الطفل الأول'], ['m2', 's2', -1, 0x2fa36b, 'الطفل الثاني'], ['m3', 's3', 1, 0xd5603a, 'الطفل الثالث']].map(([mk, dk, side, col, name], i) => {
     const p = named(person(col, 1, 'sit'), name); plank.add(p); p.rotation.y = side < 0 ? 0 : Math.PI;
-    const f = force(g, `ثقل ${name} W⃗${i + 1}`, 'W', String(i + 1), .8);
+    const f = force(g, `ثقل ${name} W${'₁₂₃'[i]}`, 'W', String(i + 1), .8);
     return { mk, dk, side, p, f, name };
   });
   let th = 0, w = 0, last = '';
@@ -511,7 +510,7 @@ function sceneSeesaw(g, st) {
     readout() {
       const ts = torques(), tot = ts.reduce((a, b) => a + b, 0);
       const W = kids.map(k => st[k.mk] * G);
-      const f = `Γ = W1 d1 + W2 d2 − W3 d3 = ${W[0]}×${num(st.s1, 2)} + ${W[1]}×${num(st.s2, 2)} − ${W[2]}×${num(st.s3, 2)}`;
+      const f = `Γ = d₁.W₁ + d₂.W₂ − d₃.W₃ = ${num(st.s1, 2)} × ${W[0]} + ${num(st.s2, 2)} × ${W[1]} − ${num(st.s3, 2)} × ${W[2]}`;
       return { cap: 'محصّلة عزوم القوى حول محور الدوران', value: Math.abs(tot) < 1e-6 ? 0 : tot, unit: 'm.N', formula: f,
         note: Math.abs(tot) < 1e-6 ? 'تحقّق التوازن: محصّلة عزوم القوى المؤثّرة في الأرجوحة حول محور الدوران معدومة، فتبقى الأرجوحة ساكنة.'
           : `محصّلة العزوم غير معدومة، فتدور الأرجوحة ${rotDir(tot)} وينخفض طرف ${tot > 0 ? 'الطفلين' : 'الطفل الثالث'}. غيّر بُعد الطفل الثالث عن محور الدوران.` };

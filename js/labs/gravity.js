@@ -360,16 +360,16 @@ function buildShapes(g, st, ctx) {
     const rt = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const c = cv.getContext('2d'); c.fillStyle = '#f2c94c'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#5a4a1a'; for (let i = 0; i <= 60; i++) { const x = 6 + i * 500 / 60; c.fillRect(x, 0, 2, i % 10 === 0 ? 26 : i % 5 === 0 ? 18 : 11); } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const rulerM = [mat(0xe8bd3e), mat(0xe8bd3e), mat(0xe8bd3e), mat(0xe8bd3e), new THREE.MeshStandardMaterial({ map: rt, roughness: .5 }), mat(0xe8bd3e)];
     const ruler = new THREE.Mesh(new THREE.BoxGeometry(3, .38, .05), rulerM); ruler.rotation.z = Math.PI / 2;
-    const R = make('ruler', 'المسطرة', ruler, a => { lineAt(a, -.19, -1.5, .19, 1.5, .03); lineAt(a, .19, -1.5, -.19, 1.5, .03); }, 0, xs[0], { y: 1.75, note: 'مركز ثقل المسطرة في منتصفها، في نقطة تلاقي قطريها.' });
+    const R = make('ruler', 'المسطرة', ruler, a => { lineAt(a, -.19, -1.5, .19, 1.5, .03); lineAt(a, .19, -1.5, -.19, 1.5, .03); }, 0, xs[0], { y: 1.75, note: 'ألاحظ موضع النقطة C: أين يقع مركز ثقل المسطرة؟ وهل ينطبق على مركز تناظرها؟' });
     const rb = named(new THREE.Mesh(new RoundedBoxGeometry(.9, .2, .6, 3, .05), mat(0x6e4a30, { roughness: .75 })), 'قاعدة'); rb.position.set(R.x, .1, 0); g.add(rb);
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 1.7, 48), mat(0xf07a2a, { roughness: .45 }));
-    make('cyl', 'الأسطوانة', cyl, a => { const l = lineAt(a, 0, -.85, 0, .85, 0); l.scale.y = .8; lineAt(a, -.55, 0, .55, 0, 0); }, 0, xs[1], { y: .85, see: true, note: 'مركز ثقل الأسطوانة في منتصف محورها، داخل مادتها.' });
+    make('cyl', 'الأسطوانة', cyl, a => { const l = lineAt(a, 0, -.85, 0, .85, 0); l.scale.y = .8; lineAt(a, -.55, 0, .55, 0, 0); }, 0, xs[1], { y: .85, see: true, note: 'ألاحظ موضع النقطة C: أين يقع مركز ثقل الأسطوانة؟ وهل ينطبق على مركز تناظرها؟' });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.78, .2, 24, 64), mat(0x6cc070, { roughness: .45 }));
-    make('ring', 'الحلقة', ring, a => { lineAt(a, -.98, 0, .98, 0, 0); lineAt(a, 0, -.98, 0, .98, 0); }, 5.8, xs[2], { y: 1.22, note: 'مركز ثقل الحلقة في مركزها، وهو نقطة لا تقع على مادة الحلقة.' });
+    make('ring', 'الحلقة', ring, a => { lineAt(a, -.98, 0, .98, 0, 0); lineAt(a, 0, -.98, 0, .98, 0); }, 5.8, xs[2], { y: 1.22, note: 'ألاحظ موضع النقطة C: أين يقع مركز ثقل الحلقة؟ وهل يقع على مادة الحلقة؟' });
     const rh = named(new THREE.Mesh(new RoundedBoxGeometry(.7, .26, .5, 3, .06), mat(0x6e4a30, { roughness: .75 })), 'قاعدة'); rh.position.set(xs[2], .13, 0); g.add(rh);
     const ballT = (() => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = '#f4f4f2'; c.fillRect(0, 0, 256, 128); c.fillStyle = '#1d1d1f'; for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { const x = (i + (j % 2) * .5) * 256 / 6, y = 14 + j * 33; c.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566 - 1.5708; c.lineTo(x + 11 * Math.cos(an), y + 11 * Math.sin(an)); } c.fill(); } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const ball = new THREE.Mesh(new THREE.SphereGeometry(.75, 48, 32), new THREE.MeshStandardMaterial({ map: ballT, roughness: .45 }));
-    make('ball', 'الكرة', ball, a => { lineAt(a, -.75, 0, .75, 0, 0); lineAt(a, 0, -.75, 0, .75, 0); }, 0, xs[3], { y: .95, see: true, note: 'مركز ثقل الكرة في مركزها.' });
+    make('ball', 'الكرة', ball, a => { lineAt(a, -.75, 0, .75, 0, 0); lineAt(a, 0, -.75, 0, .75, 0); }, 0, xs[3], { y: .95, see: true, note: 'ألاحظ موضع النقطة C: أين يقع مركز ثقل الكرة؟ وهل ينطبق على مركز تناظرها؟' });
     const bs = named(new THREE.Mesh(new THREE.TorusGeometry(.32, .07, 12, 32), mat(0x6e4a30, { roughness: .75 })), 'قاعدة'); bs.rotation.x = Math.PI / 2; bs.position.set(xs[3], .07, 0); g.add(bs);
     bodies.forEach(o => { o.b.position.set(o.x, o.y, 0); });
   }

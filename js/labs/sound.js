@@ -97,7 +97,7 @@ const LAB = {
   goal: null,
   variants: {
     bell: { state: { race: false, on: false, air: 100 }, caption: 'أغلق الدارة الكهربائية بالضغط على القاطعة، ثم ابدأ بتفريغ الهواء من الناقوس تدريجيّاً. ماذا يحدث لكلٍّ من ضوء المصباح وصوت الجرس؟' },
-    vacuum: { state: { race: false, on: true, air: 100 }, caption: 'الجرس يعمل والمصباح مضيء. ابدأ بتفريغ الهواء من الناقوس تدريجيّاً، وراقب مقياس شدة الصوت.' },
+    vacuum: { state: { race: false, on: true, air: 100 }, caption: 'الجرس يعمل والمصباح مضيء. ابدأ بتفريغ الهواء من الناقوس تدريجيّاً، وراقب مقياس شدّة الصوت.' },
     race: { state: { race: true }, caption: 'أطلق نبضة صوتية في الأوساط كلّها معاً، وراقب في أيّ وسط يصل الصوت أولاً. الحركة مبطّأة كثيراً لتتمكّن من رؤيتها. انقر على أيّ وسط لتقرأ سرعة الصوت فيه.' },
   },
 
@@ -178,7 +178,7 @@ function buildJar(g, st, ctx) {
   hose.castShadow = true;
 
   // sound level meter (not in the book; shows how much of the bell's sound reaches us)
-  const meter = named(new THREE.Group(), 'مقياس شدة الصوت'); meter.position.set(3.4, 0, 3.4); meter.rotation.y = -.5; g.add(meter);
+  const meter = named(new THREE.Group(), 'مقياس شدّة الصوت'); meter.position.set(3.4, 0, 3.4); meter.rotation.y = -.5; g.add(meter);
   const mb = new THREE.Mesh(new RoundedBoxGeometry(1.4, 1.7, .6, 4, .14), mat(0x2f3a40, { roughness: .5 })); mb.position.y = .85; meter.add(mb);
   const md = makeDial(.5, { red: true, bg: '#f5f6f4' }); md.position.set(0, 1.0, .31); meter.add(md);
   const mic = new THREE.Mesh(new THREE.SphereGeometry(.16, 16, 12), mat(0x1b1b1b, { roughness: .8 })); mic.position.set(0, 1.85, 0); meter.add(mic);
@@ -215,9 +215,9 @@ function buildJar(g, st, ctx) {
       let note;
       if (!st.on) note = 'أغلق الدارة الكهربائية: اضغط على القاطعة.';
       else if (air() > .97) note = 'أرى ضوء المصباح وأسمع صوت الجرس. ابدأ بتفريغ الهواء من الناقوس تدريجيّاً.';
-      else if (air() > .01) note = 'ينخفض صوت الجرس تدريجيّاً، ويستمر ضوء المصباح.';
+      else if (air() > .01) note = 'ينخفض صوت الجرس تدريجيّاً، ويستمرّ ضوء المصباح.';
       else note = 'لم أعُد قادراً على سماع صوت الجرس على الرغم من أنّ مطرقة الجرس تعمل، وما زال ضوء المصباح يصل إلينا. تحتاج الأمواج الصوتية لوسط مادي تنتشر من خلاله، أمّا الأمواج الضوئية فلا تحتاج لوسط مادي تنتشر فيه.';
-      return { cap: 'شدة صوت الجرس التي تصل إلينا', value: Math.round(level * 100), unit: '%', formula: '', note, meter: level };
+      return { cap: 'شدّة صوت الجرس التي تصل إلينا', value: Math.round(level * 100), unit: '%', formula: '', note, meter: level };
     },
     probe: () => ({ pos: P.set(1, Y + 4.4, 0), show: pumping && st.air > 0, text: `${LRI}${Math.round(st.air)} %${PDI} هواء` }),
     update(dt, time) {

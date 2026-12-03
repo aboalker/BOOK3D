@@ -77,7 +77,7 @@ const LAB = {
   lead: 'أزيح الكرة عن موضع توازنها O إلى الموضع A وأتركها بدون سرعة ابتدائية، فتهتزّ إلى جانبي موضع التوازن. أقيس زمن عشر هزّات كاملة t بساعة الإيقاف، ثم أحسب دور الاهتزاز T وتواتر الاهتزاز f.',
   caption: 'اسحب الكرة إلى الموضع A ثم اتركها. انقر على ساعة الإيقاف لتشغيلها أو إيقافها عند الموضع A.',
   state: { l: 1, start: 0, vel: true },
-  ctl: [{ k: 'l', l: 'طول الخيط l', min: .25, max: 1.5, step: .05, u: 'm' }],
+  ctl: [{ k: 'l', l: 'طول الخيط (للاستكشاف الحرّ)', min: .25, max: 1.5, step: .05, u: 'm' }],
   sw: [{ k: 'vel', l: 'سرعة الكرة' }],
   act: [
     { l: 'أشغّل ساعة الإيقاف أو أوقفها', fn: 'watch' },
@@ -89,7 +89,7 @@ const LAB = {
   goal: null,
   variants: {
     observe: { state: { start: 18, vel: true }, caption: 'تهتزّ الكرة إلى جانبي موضع التوازن O. راقب اتّجاه حركتها، وأقصى إزاحة تبلغها عن موضع التوازن.' },
-    experiment: { state: { start: 0, l: 1, vel: true }, caption: 'الخطوة 2: اسحب الكرة عن موضع توازنها O إلى الموضع A واتركها. ثم شغّل ساعة الإيقاف عند الموضع A، وأوقفها بعد عشر هزّات كاملة.' },
+    experiment: { state: { start: 0, l: 1, vel: true }, caption: 'الخطوات 2 إلى 4: اسحب الكرة عن موضع توازنها O إلى الموضع A واتركها. ثم شغّل ساعة الإيقاف عند الموضع A، وأوقفها بعد عشر هزّات كاملة.' },
   },
 
   build(g, st, ctx) {
@@ -103,7 +103,7 @@ const LAB = {
     const knot = named(new THREE.Mesh(new THREE.TorusGeometry(.09, .035, 10, 24), mat(0xc9a14a, { metalness: 1, roughness: .3 })), 'نقطة التعليق'); knot.position.copy(PIV); g.add(knot);
 
     /* ---- thread + ball ---- */
-    const thread = named(new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1, 8), mat(0xf1ece1, { roughness: .8 })), 'خيط طويل لا يمتط'); g.add(thread);
+    const thread = named(new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1, 8), mat(0xf1ece1, { roughness: .8 })), 'خيط طويل لا يمتطّ'); g.add(thread);
     const ball = named(new THREE.Mesh(new THREE.SphereGeometry(RB, 40, 28), mat(0x2f5fa8, { roughness: .25, metalness: .35 })), 'كرة صغيرة وثقيلة نسبيّاً'); g.add(ball);
     const grab = named(new THREE.Mesh(new THREE.SphereGeometry(RB * 2.6, 12, 10), new THREE.MeshBasicMaterial({ visible: false })), 'كرة صغيرة وثقيلة نسبيّاً'); g.add(grab);
 
@@ -172,7 +172,7 @@ const LAB = {
       watch() { armed = false; if (running) running = false; else { running = true; } msg = null; ctx.repaint?.(); },
       zero() { running = false; armed = false; watchT = 0; n = 0; msg = null; },
       ten() {
-        if (!swinging()) { msg = 'أزح الكرة إلى الموضع A واتركها أولاً، ثم أقيس زمن عشر هزّات.'; return; }
+        if (!swinging()) { msg = 'أزِح الكرة إلى الموضع A واتركها أولاً، ثم قِس زمن عشر هزّات.'; return; }
         running = false; watchT = 0; n = 0; armed = true; target = 10; msg = null;
       },
       release() { if (drag !== null) return; th = 15 / DEG; w = 0; amp0 = th; msg = null; },
