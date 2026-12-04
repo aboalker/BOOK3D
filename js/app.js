@@ -374,7 +374,8 @@ function notify(msg) {
   try { window.ZidniBridge?.postMessage(JSON.stringify(msg)); } catch (_) {}
   try { if (window.parent !== window) window.parent.postMessage({ source: 'zidni-book', ...msg }, '*'); } catch (_) {}
 }
-window.ZidniBook = { goTo, openLab: (id, v) => openLab(id, v), setPlain, openHints, closeLab: () => closeLab() };
+window.ZidniBook = { goTo, openLab: (id, v) => openLab(id, v), setPlain, openHints, closeLab: () => closeLab(),
+  labStep: (sec = 1) => { if (!X?.sim) return; for (let i = 0; i < Math.round(sec * 30); i++) frame(1 / 30); } };
 
 /* ======================= HINTS ======================= */
 const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع'];
@@ -514,7 +515,13 @@ function ensureLab() {
   });
   canvas.addEventListener('pointerleave', () => labTip.classList.remove('show'));
 }
-function resizeLab() { const el = $('#labView'); X.renderer.setSize(el.clientWidth, el.clientHeight, false); X.camera.aspect = el.clientWidth / el.clientHeight; X.camera.updateProjectionMatrix(); }
+function resizeLab() {
+  const el = $('#labView'), w = el.clientWidth, h = el.clientHeight;
+  X.renderer.setSize(w, h, false); X.camera.aspect = w / h;
+  // labs registered with `shift` were framed as if the left part of the canvas were covered: re-centre their view
+  const k = X.id && LABS[X.id]?.shift; if (k) X.camera.setViewOffset(w, h, w * k, 0, w, h); else X.camera.clearViewOffset();
+  X.camera.updateProjectionMatrix();
+}
 function disposeGroup() {
   X.disposers.forEach(f => f()); X.disposers = []; X.sim?.dispose?.();
   if (!X.group) return;
@@ -532,6 +539,7 @@ async function setMode(id, keepCam) {
   disposeGroup();
   X.group = new THREE.Group(); X.scene.add(X.group);
   X.sim = M.build(X.group, STATE[id], X.ctx);
+  resizeLab();
   X.table.position.y = (X.sim.floor ?? 0) - .001;
   if (!keepCam) {
     const first = !X.camera.userData.placed;
@@ -627,7 +635,11 @@ function readout(dt) {
 }
 function loop() {
   X.raf = requestAnimationFrame(loop);
-  const dt = Math.min(.05, X.clock.getDelta()), t = X.clock.elapsedTime;
+  frame(Math.min(.05, X.clock.getDelta()));
+}
+/** One lab frame. Also driven by ZidniBook.labStep(seconds) for tests (a hidden browser pane freezes rAF). */
+function frame(dt) {
+  X.simT = (X.simT || 0) + dt; const t = X.simT;
   if (X.tween) {
     const w = X.tween; w.k = Math.min(1, w.k + dt / w.d); const e = easeIO(w.k);
     X.camera.position.lerpVectors(w.p0, w.p1, e); X.controls.target.lerpVectors(w.t0, w.t1, e);
