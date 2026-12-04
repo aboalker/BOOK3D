@@ -375,6 +375,7 @@ function notify(msg) {
   try { if (window.parent !== window) window.parent.postMessage({ source: 'zidni-book', ...msg }, '*'); } catch (_) {}
 }
 window.ZidniBook = { goTo, openLab: (id, v) => openLab(id, v), setPlain, openHints, closeLab: () => closeLab(),
+  _lab: () => X,   // tests only
   labStep: (sec = 1) => { if (!X?.sim) return; for (let i = 0; i < Math.round(sec * 30); i++) frame(1 / 30); } };
 
 /* ======================= HINTS ======================= */

@@ -23,6 +23,9 @@ sample pages at laptop 1440x860, phone 375x812 and phone landscape 844x390. Outp
 them for the human).
 Without Playwright: start `npm run serve` and open `http://localhost:8137/index.html?selftest=1` in any browser.
 
+## Tip: driving labs from a script
+A hidden or background browser tab freezes `requestAnimationFrame`. Advance time yourself: `ZidniBook.book3d.step(seconds)` for the 3D book and `ZidniBook.labStep(seconds)` for an open lab (runs the lab at 30 frames per second). Press a lab button with `document.querySelector('#side button[data-a=<fn>]').click()`.
+
 ## 3. Content review against the book (the most valuable part)
 The page images `pages-hd/pN.jpg` are the truth. If you cannot read images, review against the text you can read and
 say so in the report. For each lesson in `docs/CATALOG.md`:
