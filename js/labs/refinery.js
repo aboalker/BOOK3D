@@ -78,7 +78,7 @@ export default {
     const slab = named(new THREE.Mesh(new RoundedBoxGeometry(8.6, .12, 4.0, 4, .05), mat(0xb9b6ad, { roughness: .9 })), 'مصفاة النفط'); slab.position.set(-.5, .06, .2); g.add(slab);
 
     /* ---- the tower: steel back half, glass front so the trays can be seen ---- */
-    const TOWER = 'برج التقطير';
+    const TOWER = 'برج المصفاة';
     const tower = named(new THREE.Group(), TOWER); g.add(tower);
     const H0 = .3, HT = TOP - H0;
     const back = new THREE.Mesh(new THREE.CylinderGeometry(R, R, HT, 48, 1, true, Math.PI / 2, Math.PI), mat(0xa9b0b5, { metalness: .7, roughness: .35, side: THREE.DoubleSide })); back.position.y = H0 + HT / 2; tower.add(back);

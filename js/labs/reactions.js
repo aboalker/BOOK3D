@@ -342,11 +342,11 @@ SC.cao = { type: 'union', cam: [-0.8, 4.4, 7.9], target: [-0.95, 2.0, -0.2],
 
 /* ---------- تفاعلات الاتحاد: NH3 + HCl (p134) ---------- */
 SC.nh3 = { type: 'union', cam: [-1.7, 3.6, 8.3], target: [-1.95, 2.25, 0],
-  cap: 'تفاعلات الاتّحاد – نشاط (ص 134): أقرّب أنبوباً يحتوي على غاز كلور الهيدروجين عديم اللّون من أنبوب يحتوي على غاز النّشادر عديم اللّون. ماذا ألاحظ؟',
+  cap: 'تفاعلات الاتّحاد – نشاط (ص 134): أقرّب أنبوباً يحتوي على غاز كلور الهدروجين عديم اللّون من أنبوب يحتوي على غاز النّشادر عديم اللّون. ماذا ألاحظ؟',
   build({ st }) {
     const root = new THREE.Group();
     const rk = rack(1); root.add(rk);
-    const H = tubeT({ name: 'أنبوب يحتوي على غاز كلور الهيدروجين HCl(g)' }); H.position.set(0, .125, 0); root.add(H);
+    const H = tubeT({ name: 'أنبوب يحتوي على غاز كلور الهدروجين HCl(g)' }); H.position.set(0, .125, 0); root.add(H);
     const NG = named(new THREE.Group(), 'أنبوب يحتوي على غاز النّشادر NH₃(g)'); root.add(NG);
     const N = makeTestTube({ name: 'أنبوب يحتوي على غاز النّشادر NH₃(g)' }); N.setLevel(0); N.rotation.z = Math.PI; NG.add(N);
     const clip = named(new THREE.Group(), 'ملقط أنابيب'); const wood = mat(0xa8805a, { roughness: .7 });
@@ -384,7 +384,7 @@ SC.nh3 = { type: 'union', cam: [-1.7, 3.6, 8.3], target: [-1.95, 2.25, 0],
       },
       readout() {
         let note;
-        if (t < 0) note = 'في الأنبوب العلويّ غاز النّشادر، وفي الأنبوب السّفليّ غاز كلور الهيدروجين، وكلاهما عديم اللّون. أقرّب الأنبوبين أحدهما من الآخر (أو أنقر على الأنبوب العلويّ).';
+        if (t < 0) note = 'في الأنبوب العلويّ غاز النّشادر، وفي الأنبوب السّفليّ غاز كلور الهدروجين، وكلاهما عديم اللّون. أقرّب الأنبوبين أحدهما من الآخر (أو أنقر على الأنبوب العلويّ).';
         else if (t < end) note = 'ماذا ألاحظ؟';
         else note = 'أستنتج: يتّحد النّشادر مع غاز كلور الهدروجين، فيتشكّل دخان أبيض من كلوريد الأمونيوم وفق المعادلة: ' + eq('NH₃(g) + HCl(g) → NH₄Cl(s)') + '. نتيجة: تفاعلات الاتّحاد هي التّغيّرات الكيميائيّة التي تتفاعل فيها عدّة موادّ، فتتشكّل مادّة واحدة.';
         return { ...steps(t >= end ? 1 : 0, 1), note };
@@ -491,7 +491,7 @@ SC.water = { type: 'decomp', cam: [-1.6, 4.5, 11.2], target: [-1.85, 2.05, 0.6],
     const spl = splint(); spl.visible = false; root.add(spl);
     const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex('rgba(255,214,140,1)', 'rgba(255,170,80,0)'), transparent: true, depthWrite: false, opacity: 0 })); root.add(flash);
     const tPop = tag('صوت فرقعة', { h: .06 }), tGlow = tag('يشتدّ توهّج عود الثّقاب', { h: .06 }); tPop.visible = tGlow.visible = false; root.add(tPop, tGlow);
-    const tH2 = tag('غاز الهيدروجين H₂', { h: .06 }), tO2 = tag('غاز الأكسجين O₂', { h: .06 }); tH2.visible = tO2.visible = false; root.add(tH2, tO2);
+    const tH2 = tag('غاز الهدروجين H₂', { h: .06 }), tO2 = tag('غاز الأكسجين O₂', { h: .06 }); tH2.visible = tO2.visible = false; root.add(tH2, tO2);
     let t1 = -1, t2 = -1, vH = 0, vO = 0, test = null, tt = 0, outH = false, outO = false; const G = .03, VMAX = 20;
     const sideH = V(-.8, .95, .3), sideO = V(.8, .95, .3);
     const setGas = () => { st.gasOk = vH >= 6; };
@@ -581,7 +581,7 @@ SC.caco3 = { type: 'decomp', cam: [-1.35, 3.7, 8.7], target: [-1.5, 1.65, 0],
       },
       readout() {
         let note;
-        if (t < 0) note = 'أنبوب اختبار فيه كربونات الكالسيوم، تخرج منه أنبوب توصيل يغوص في رائق الكلس. أسخّن الأنبوب.';
+        if (t < 0) note = 'أنبوب اختبار فيه كربونات الكالسيوم، يخرج منه أنبوب توصيل يغوص في رائق الكلس. أسخّن الأنبوب.';
         else if (t < 5) note = 'ماذا ألاحظ؟ أراقب رائق الكلس.';
         else if (t < end) note = 'ينطلق غاز يعكّر رائق الكلس.';
         else note = 'أستنتج: تتفكّك كربونات الكالسيوم إلى أكسيد الكالسيوم وغاز ثنائي أكسيد الكربون، والذي يعكّر رائق الكلس وفق المعادلة: ' + eq('CaCO₃(s) —Δ→ CaO(s) + CO₂(g)') + '. نتيجة: تفاعلات التّفكّك هي التّغيّرات الكيميائيّة التي تتفكّك فيها مادّة واحدة إلى عدّة موادّ.';
@@ -717,7 +717,7 @@ const SOLS = [
   { m: 'FeSO_4', t: 'FeSO₄', n: 'محلول كبريتات الحديد II', el: 'Fe', en: 'الحديد', c: COL.feso4 },
   { m: 'CuSO_4', t: 'CuSO₄', n: 'محلول كبريتات النّحاس', el: 'Cu', en: 'النّحاس', c: COL.cuso4 },
   { m: 'AgNO_3', t: 'AgNO₃', n: 'محلول نترات الفضّة', el: 'Ag', en: 'الفضّة', c: COL.water, f: 1 },
-  { m: 'HCl', t: 'HCl', n: 'محلول حمض كلور الماء', el: 'H', en: 'الهيدروجين', c: COL.water },
+  { m: 'HCl', t: 'HCl', n: 'محلول حمض كلور الماء', el: 'H', en: 'الهدروجين', c: COL.water },
 ];
 const DEP = { Cu: COL.copper, Ag: 0xdadcdc, Fe: 0x4a4e52, Zn: 0x8b939a };
 // pairs asked in the lesson's own questions (pp 140, 143, 144, 145): the lab never shows their result
@@ -742,7 +742,7 @@ SC.series = { type: 'disp', cam: [-1.3, 4.6, 10.5], target: [-1.55, 2.2, -0.45],
       hi(ei, '#B8976A', 'في المحلول', mi === ei ? 30 : 0); hi(mi, '#0F4A3C', 'المعدن', 0);
       const arrow = (xa, xb, y) => { c.strokeStyle = c.fillStyle = '#14231E'; c.lineWidth = 4; c.beginPath(); c.moveTo(xa, y); c.lineTo(xb, y); c.stroke(); c.beginPath(); c.moveTo(xb + 6, y); c.lineTo(xb - 24, y - 13); c.lineTo(xb - 24, y + 13); c.closePath(); c.fill(); };
       c.font = AF(32); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#14231E';
-      c.fillText('زيادة النّشاط الكيميائيّ للمعادن والهيدروجين', x0 + 11.5 * tw, 300); c.direction = 'ltr'; arrow(x0 + 8 * tw, x0 + 15.5 * tw, 335);
+      c.fillText('زيادة النّشاط الكيميائيّ للمعادن والهدروجين', x0 + 11.5 * tw, 300); c.direction = 'ltr'; arrow(x0 + 8 * tw, x0 + 15.5 * tw, 335);
       const hx = x0 + 9 * tw; ['I', 'Br', 'Cl', 'F'].forEach((s, i) => { const x = hx + i * tw; c.fillStyle = '#86aebf'; c.fillRect(x, 395, tw, 80); c.strokeStyle = '#1d2a25'; c.lineWidth = 3; c.strokeRect(x, 395, tw, 80); c.fillStyle = '#14231E'; c.font = FF(46); c.textAlign = 'center'; c.fillText(s, x + tw / 2, 437); });
       c.font = AF(30); c.direction = 'rtl'; c.fillText('زيادة نشاط الهالوجينات', hx + 2 * tw, 515); c.direction = 'ltr'; arrow(hx - .3 * tw, hx + 4.2 * tw, 550);
       btex.needsUpdate = true;
