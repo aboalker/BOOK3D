@@ -66,3 +66,9 @@ page images are preloaded only around the current page.
 - Invisible hit targets must be `side: THREE.DoubleSide` (a flat hit disc facing down cannot be tapped).
 - The UI font cannot render the combining arrow U+20D7 (F⃗): use it only inside canvas sprites, never in HTML text.
 - Neutral tone mapping keeps page colours true in 3D.
+- Lab cameras: frame a lab's `cam`/`target` for a wide canvas (aspect about 1.45 or wider, height 520 px or more).
+  `resizeLab()` in `js/app.js` widens the fov on narrower or shorter canvases (laptop beside the panel, phone portrait
+  and landscape), so do not pull a camera back just to fit a phone. `shift` in `LABS` re-centres labs framed for a
+  panel overlay; it is harmless, keep it unless you reframe that lab.
+- The dev server sends `no-cache`, but another server already on port 8137 may not: if an edit "does nothing",
+  reload with a new query string (`&v=2`).

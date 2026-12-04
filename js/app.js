@@ -516,9 +516,15 @@ function ensureLab() {
   });
   canvas.addEventListener('pointerleave', () => labTip.classList.remove('show'));
 }
+// Labs are framed for a canvas at least LAB_ASPECT wide. On narrower canvases (laptop with the side panel, phone
+// portrait) the vertical fov grows so the horizontal view never shrinks and the scene is not cut at the sides.
+// On short canvases (phone landscape) the tab bar and caption cover a large share of the height: widen it too.
+const LAB_FOV = 36, LAB_ASPECT = 1.45, LAB_MIN_H = 520;
 function resizeLab() {
   const el = $('#labView'), w = el.clientWidth, h = el.clientHeight;
   X.renderer.setSize(w, h, false); X.camera.aspect = w / h;
+  const t = Math.tan(LAB_FOV * Math.PI / 360) * Math.max(1, LAB_ASPECT / X.camera.aspect, LAB_MIN_H / h);
+  X.camera.fov = 2 * Math.atan(t) * 180 / Math.PI;
   // labs registered with `shift` were framed as if the left part of the canvas were covered: re-centre their view
   const k = X.id && LABS[X.id]?.shift; if (k) X.camera.setViewOffset(w, h, w * k, 0, w, h); else X.camera.clearViewOffset();
   X.camera.updateProjectionMatrix();

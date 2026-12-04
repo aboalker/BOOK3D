@@ -1,6 +1,6 @@
 # AGENTS.md - start here (any AI agent or developer)
 
-Zidni interactive 3D textbook: Syrian grade 9 Physics & Chemistry, Units 1-3 (pages 1-105).
+Zidni interactive 3D textbook: Syrian grade 9 Physics & Chemistry, the whole book, Units 1-6 (pages 1-202).
 Static site (HTML + ES modules + vendored three.js r170). **No build step.** Node is only used for checks.
 
 ## Read in this order (stop as soon as you know which file to open)
