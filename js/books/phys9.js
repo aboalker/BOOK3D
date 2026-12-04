@@ -99,6 +99,9 @@ export const PAGE_LAB = {
   147: ['salts', 'neut', 'تفاعل التعديل'], 148: ['salts', 'neut'], 150: ['salts', 'colors', 'ألوان الأملاح'], 151: ['salts', 'dissolve', 'ذوبان الملح'], 152: ['salts', 'dissolve', 'تأيّن الملح'], 153: ['salts', 'precip', 'راسب أبيض'],
   154: ['conductivity', 'salt', 'ناقليّة الأملاح'],
   // Unit 5
+  164: ['molecules', 'carbon', 'ذرّة الكربون'], 165: ['molecules', 'compare', 'أبني النماذج'],
+  172: ['molecules', 'alkanes', 'أبني الألكانات'], 173: ['molecules', 'alkanes'], 178: ['molecules', 'alkenes', 'أبني الألكنات'], 179: ['molecules', 'alkenes'],
+  180: ['molecules', 'alkynes', 'أبني الألكاينات'], 181: ['molecules', 'alkynes'], 188: ['refinery', 'heat', 'برج التقطير'],
   166: ['conductivity', 'organic', 'عضويّة ولاعضويّة'], 167: ['conductivity', 'organic'],
   // Unit 6
   192: ['radiation', 'nucleus', 'نواة الكربون'], 193: ['radiation', 'isotopes', 'النظائر'], 194: ['radiation', 'field', 'انحراف الإشعاعات'], 195: ['radiation', 'shield', 'النفوذيّة'],

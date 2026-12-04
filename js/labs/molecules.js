@@ -203,7 +203,7 @@ function drawStruct(c, S_, cx, cy, u, px) {
   P.forEach(p => p.e && c.fillText(p.e, p.x, p.y + px * .04));
   c.textBaseline = 'alphabetic';
 }
-function labelSprite({ w = 640, h = 150, height = .36 } = {}) {
+function labelSprite({ w = 640, h = 150, height = .24 } = {}) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -262,8 +262,8 @@ function buildLab(g, st, ctx) {
   const trayPos = k => { const p = V(k === 'C' ? -.85 : .85, .55, 2.15 - .34); g.updateMatrixWorld(true); return M.worldToLocal(g.localToWorld(p)); };
 
   /* ---- the formula card ---- */
-  const CW = 3.1, CH = 2.4;
-  const card = named(new THREE.Group(), 'بطاقة الصيغ'); card.position.set(3.35, 2.0, -.35); card.rotation.y = -.45; g.add(card);
+  const CW = 2.7, CH = 2.1;
+  const card = named(new THREE.Group(), 'بطاقة الصيغ'); card.position.set(3.0, 1.95, -.45); card.rotation.y = -.38; g.add(card);
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * CH / CW); const c2 = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const back = new THREE.Mesh(new RoundedBoxGeometry(CW + .14, CH + .14, .06, 3, .03), mat(0x5d6468, { roughness: .5, metalness: .3 })); card.add(back);
@@ -325,19 +325,18 @@ function buildLab(g, st, ctx) {
   });
 
   /* ---- shelf for the completed models of the sequence ---- */
-  const SLOT = i => V(-1.75 + i * 1.75, 3.55, -1.35);
+  const SLOT = i => V(-1.75 + i * 1.75, 3.85, -1.45);
   const shelf = [];
   const shelfBoard = named(new THREE.Mesh(new RoundedBoxGeometry(5.4, .08, .8, 3, .03), mat(0xb08a5a, { roughness: .7 })), 'رفّ النماذج');
-  shelfBoard.position.set(0, 3.12, -1.35); shelfBoard.visible = false; g.add(shelfBoard);
+  shelfBoard.position.set(0, 3.38, -1.45); shelfBoard.visible = false; g.add(shelfBoard);
   function shelfModel(key, from) {
     const m = MOLS[key], L = layout({ n: m.n, b: m.b });
     const atoms = [], bonds = [];
     L.C.forEach(p => atoms.push({ el: 'C', p: [p.x, p.y, p.z] }));
     L.C.forEach((p, i) => L.S[i].forEach(d => { const q = p.clone().addScaledVector(d, LCH); bonds.push([i, atoms.length, 1]); atoms.push({ el: 'H', p: [q.x, q.y, q.z] }); }));
     m.b.forEach((o, i) => bonds.push([i, i + 1, o]));
-    const grp = makeMolecule(atoms, bonds); named(grp, m.name); grp.setMode(st.space ? 'space' : 'ball');
-    const i = shelf.length, to = SLOT(i);
-    const lab = labelSprite(); lab.set(m.name, st.set === 'compare' ? BOND[Math.max(1, ...m.b)] : uni(m.mf)); lab.position.copy(to).add(V(0, -.72, .45)); g.add(lab);
+    const grp = makeMolecule(atoms, bonds); named(grp, m.name);     const i = shelf.length, to = SLOT(i);
+    const lab = labelSprite(); lab.set(m.name, st.set === 'compare' ? BOND[Math.max(1, ...m.b)] : uni(m.mf)); lab.position.copy(to).add(V(0, -.62, .5)); g.add(lab);
     grp.scale.setScalar(from ? .9 : .42); grp.position.copy(from || to); g.add(grp);
     shelf.push({ key, grp, lab, tw: from ? { from: from.clone(), k: 0 } : null, to });
     shelfBoard.visible = true;
@@ -346,7 +345,7 @@ function buildLab(g, st, ctx) {
 
   /* ---- the molecule being built ---- */
   const mol = { n: 0, b: [] }, hyd = [], carb = [], leaving = [];
-  let lay = layout(mol), sel = -1, msg = null, carbonSeen = false;
+  let lay = layout(mol), sel = -1, msg = null, carbonSeen = false, morph = st.space ? 1 : 0;
   const sticks = [], dots = [];
   const ring = named(new THREE.Mesh(new THREE.TorusGeometry(.36, .016, 8, 48), basic(0xd4b896, { opacity: .95 })), 'ذرّة الكربون المختارة'); ring.visible = false; M.add(ring);
   const say = t => { msg = { t, k: 4 }; };
@@ -412,14 +411,15 @@ function buildLab(g, st, ctx) {
   const dot = i => { while (dots.length <= i) { const d = named(new THREE.Mesh(geo.dot, mats.dot), 'إلكترون سطحيّ لم يشارك بعد في رابطة'); M.add(d); dots.push(d); } return dots[i]; };
   const A = V(), B = V(), D = V(), side = V(), UPv = V(0, 1, 0);
   function placeSticks() {
-    let n = 0; const sp = st.space;
+    let n = 0; const sp = morph > .98, th = 1 - morph;
     const put = (a, b, o, kind, j) => {
       if (a.userData.arrive || b.userData.arrive) return;
       A.copy(a.position); B.copy(b.position); D.subVectors(B, A); const L = D.length(); if (L < 1e-4) return;
+      const gr = easeIO(Math.min(a.userData.grow ?? 1, b.userData.grow ?? 1));   // a new bond grows out of the carbon
       side.crossVectors(D, Z); if (side.lengthSq() < 1e-6) side.set(0, 1, 0); side.normalize();
       for (let k = 0; k < o; k++) {
         const s = stick(n++); s.visible = !sp; s.userData.kind = kind; s.userData.j = j;
-        s.position.copy(A).add(B).multiplyScalar(.5).addScaledVector(side, (k - (o - 1) / 2) * .1); s.scale.set(1, L, 1);
+        s.position.copy(A).addScaledVector(D, gr / 2).addScaledVector(side, (k - (o - 1) / 2) * .1); s.scale.set(th, Math.max(.001, L * gr), th);
         s.quaternion.setFromUnitVectors(UPv, D.clone().normalize());
         s.userData.name = BOND[o];
       }
@@ -431,7 +431,7 @@ function buildLab(g, st, ctx) {
     for (let i = 0; i < mol.n; i++) {
       const o = carb[i]; if (o.userData.arrive) continue;
       const dirs = lay.S[i] || [];
-      for (let k = hyd[i].length; k < dirs.length; k++) { const d = dot(m++); d.visible = !sp; d.position.copy(o.position).addScaledVector(dirs[k], ATOM.C.r + .03); }
+      for (let k = hyd[i].length; k < dirs.length; k++) { const d = dot(m++); d.visible = !sp; d.scale.setScalar(th); d.position.copy(o.position).addScaledVector(dirs[k], ATOM.C.r * (1 + 1.1 * easeIO(morph)) + .03); }
     }
     for (let k = m; k < dots.length; k++) dots[k].visible = false;
   }
@@ -460,7 +460,7 @@ function buildLab(g, st, ctx) {
   const t0 = { rot: 0 };
 
   return {
-    floor: 0, cam: [1.1, 3.4, 9.2], target: [.8, 1.9, 0],
+    floor: 0, cam: [-.2, 3.7, 10.2], target: [-.45, 1.95, 0],   // content centred in the right 73% of the canvas
     addC() { addCarbon(); },
     addH() { addHydrogen(); },
     bond() { cycleBond(); },
@@ -472,7 +472,7 @@ function buildLab(g, st, ctx) {
         M.updateMatrixWorld(true); const from = M.getWorldPosition(V());
         st.shelf = [...(st.shelf || []), k]; shelfModel(k, from); clearAll(false);
       }
-      st.step = (st.step || 0) + 1; sync();
+      st.step = (st.step || 0) + 1; msg = null; sync();
     },
     onTap(hit) {
       let o = hit.object; while (o && o !== g && !o.userData.kind) o = o.parent;
@@ -503,16 +503,20 @@ function buildLab(g, st, ctx) {
     update(dt) {
       dt = Math.min(dt, .05);
       if (msg && (msg.k -= dt) <= 0) msg = null;
-      const all = carb.concat(...hyd, leaving), sp = st.space ? 2.1 : 1;
+      // smooth morph between ball-and-stick (mf = 0) and space-filling (mf = 1)
+      morph += ((st.space ? 1 : 0) - morph) * Math.min(1, dt * 5); if (Math.abs(morph - (st.space ? 1 : 0)) < .002) morph = st.space ? 1 : 0;
+      const all = carb.concat(...hyd, leaving), sp = 1 + 1.1 * easeIO(morph);
       for (const o of all) {
         const w = o.userData.tw;
         if (w) {
           w.k = Math.min(1, w.k + dt / w.dur); const e = easeIO(w.k);
           o.position.lerpVectors(w.from, w.to, e); o.position.y += Math.sin(Math.PI * e) * w.arc;
-          if (w.k >= 1) { o.userData.tw = null; if (w.pop) o.userData.pulse = .28; o.userData.arrive = false; w.done?.(); }
+          if (w.k >= 1) { o.userData.tw = null; if (w.pop) { o.userData.pulse = 0; o.userData.grow = 0; } o.userData.arrive = false; w.done?.(); }
         }
         let s = sp;
-        if (o.userData.pulse > 0) { o.userData.pulse = Math.max(0, o.userData.pulse - dt); s *= 1 + .22 * Math.sin(Math.PI * (1 - o.userData.pulse / .28)); }
+        // the click: a soft damped bounce when the ball snaps onto its stick
+        if (o.userData.pulse !== undefined && o.userData.pulse < .7) { const t = o.userData.pulse += dt; s *= 1 + .2 * Math.exp(-t * 7) * Math.sin(t * 26); }
+        if (o.userData.grow !== undefined && o.userData.grow < 1) o.userData.grow = Math.min(1, o.userData.grow + dt / .22);
         o.scale.setScalar(s);
       }
       placeSticks();
@@ -521,13 +525,13 @@ function buildLab(g, st, ctx) {
       if (done) t0.rot += dt * .45; else t0.rot += (Math.round(t0.rot / (2 * Math.PI)) * 2 * Math.PI - t0.rot) * Math.min(1, dt * 3);
       M.rotation.y = t0.rot;
       if (sel >= 0 && sel < mol.n && mol.n > 1 && !carb[sel].userData.arrive) {
-        ring.visible = !st.space; ring.position.copy(carb[sel].position);
+        ring.visible = morph < .5; ring.position.copy(carb[sel].position);
         ring.quaternion.copy(M.quaternion).invert().multiply(ctx.camera.quaternion);
       } else ring.visible = false;
       shelf.forEach(sh => {
         if (sh.tw) { sh.tw.k = Math.min(1, sh.tw.k + dt / .9); const e = easeIO(sh.tw.k); sh.grp.position.lerpVectors(sh.tw.from, sh.to, e); sh.grp.position.y += Math.sin(Math.PI * e) * .6; sh.grp.scale.setScalar(.9 + (.42 - .9) * e); if (sh.tw.k >= 1) sh.tw = null; }
         sh.grp.rotation.y += dt * .3;
-        if (sh.mode !== st.space) { sh.mode = st.space; sh.grp.setMode(st.space ? 'space' : 'ball'); }
+        sh.grp.children.forEach(ch => { if (sh.grp.balls.includes(ch)) ch.scale.setScalar(sp); else { ch.scale.x = ch.scale.z = 1 - morph; ch.visible = morph < .98; } });
       });
       sync(); updateCard();
     },
