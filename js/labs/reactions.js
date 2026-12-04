@@ -265,7 +265,7 @@ const SC = {};
 const steps = (done, n) => ({ cap: 'خطوات التّجربة المنفّذة', value: done, unit: `من ${n}`, formula: '', meter: done / n });
 
 /* ---------- تفاعلات الاتحاد: CaO + water (p133) ---------- */
-SC.cao = { type: 'union', cam: [-0.8, 4.4, 7.9], target: [-0.95, 2.0, -0.2],
+SC.cao = { type: 'union', cam: [1.09, 3.74, 5.88], target: [0.24, 1.01, -0.19],
   cap: 'تفاعلات الاتّحاد – أجرّب وأستنتج (ص 133): أضع في أنبوب اختبار كمّيّة قليلة من أكسيد الكالسيوم، وأضيف إليه الماء مع التّحريك، ثمّ أغمس ورقة عبّاد الشّمس لونها أحمر. ماذا ألاحظ؟',
   build({ st }) {
     const root = new THREE.Group();
@@ -341,7 +341,7 @@ SC.cao = { type: 'union', cam: [-0.8, 4.4, 7.9], target: [-0.95, 2.0, -0.2],
 };
 
 /* ---------- تفاعلات الاتحاد: NH3 + HCl (p134) ---------- */
-SC.nh3 = { type: 'union', cam: [-1.7, 3.6, 8.3], target: [-1.95, 2.25, 0],
+SC.nh3 = { type: 'union', cam: [0.99, 5.89, 8.38], target: [-0.19, 2.13, 0.0],
   cap: 'تفاعلات الاتّحاد – نشاط (ص 134): أقرّب أنبوباً يحتوي على غاز كلور الهدروجين عديم اللّون من أنبوب يحتوي على غاز النّشادر عديم اللّون. ماذا ألاحظ؟',
   build({ st }) {
     const root = new THREE.Group();
@@ -394,7 +394,7 @@ SC.nh3 = { type: 'union', cam: [-1.7, 3.6, 8.3], target: [-1.95, 2.25, 0],
 };
 
 /* ---------- تفاعلات الاتحاد: Fe + S heated (p134 solved) ---------- */
-SC.fes = { type: 'union', cam: [-1.1, 3.9, 8.8], target: [-1.2, 2.15, 0.35],
+SC.fes = { type: 'union', cam: [1.41, 6.68, 10.38], target: [0, 2.18, 0.36],
   cap: 'تفاعلات الاتّحاد – تطبيق محلول (ص 134): يتفاعل الحديد مع الكبريت بالحرارة مشكّلاً كبريتيد الحديد. أسخّن المزيج وأراقب ما يحدث.',
   build({ st }) {
     const root = new THREE.Group();
@@ -453,7 +453,7 @@ function invTube(name, r = .07, h = .72) {
   g.empty = () => { water.visible = wcap.visible = false; };
   g.setGas(0); return g;
 }
-SC.water = { type: 'decomp', cam: [-1.6, 4.5, 11.2], target: [-1.85, 2.05, 0.6],
+SC.water = { type: 'decomp', cam: [0.52, 5.78, 9.59], target: [-0.78, 1.6, 0.3],
   cap: 'تفاعلات التّفكّك – أجرّب وأستنتج (ص 135): أنفّذ خطوات التّجربة بالتّرتيب، ثمّ أغلق الدّارة وأراقب الأنبوبين. ماذا ألاحظ؟',
   build({ st, repaint }) {
     const root = new THREE.Group();
@@ -493,7 +493,7 @@ SC.water = { type: 'decomp', cam: [-1.6, 4.5, 11.2], target: [-1.85, 2.05, 0.6],
     const tPop = tag('صوت فرقعة', { h: .06 }), tGlow = tag('يشتدّ توهّج عود الثّقاب', { h: .06 }); tPop.visible = tGlow.visible = false; root.add(tPop, tGlow);
     const tH2 = tag('غاز الهدروجين H₂', { h: .06 }), tO2 = tag('غاز الأكسجين O₂', { h: .06 }); tH2.visible = tO2.visible = false; root.add(tH2, tO2);
     let t1 = -1, t2 = -1, vH = 0, vO = 0, test = null, tt = 0, outH = false, outO = false; const G = .03, VMAX = 20;
-    const sideH = V(-.8, .95, .3), sideO = V(.8, .95, .3);
+    const sideH = V(-.62, .9, .3), sideO = V(.62, .9, .3);
     const setGas = () => { st.gasOk = vH >= 6; };
     const startTest = w => { if (test || !(vH >= 6)) return; test = w; tt = 0; spl.visible = true; spl.outer.material.color.setHex(0xf0953a); spl.flame.scale.setScalar(1); };
     const pv = V();
@@ -526,10 +526,10 @@ SC.water = { type: 'decomp', cam: [-1.6, 4.5, 11.2], target: [-1.85, 2.05, 0.6],
           spl.flame.scale.setScalar(1 + .9 * Math.sin(time * 30) * .05);
           if (isH) {
             const a = (tt - 2.2) / .35; flash.position.set(mouth.x, mouth.y - .02, mouth.z); flash.material.opacity = a > 0 && a < 1 ? 1 - a : 0; flash.scale.setScalar(.05 + .3 * clamp(a, 0, 1));
-            if (tt > 2.2 && !st.th) { st.th = true; outH = true; TH.empty(); tPop.position.set(mouth.x - .05, mouth.y + .85, .3); tPop.visible = true; tH2.position.set(mouth.x - .05, mouth.y + .95, .3); tH2.visible = true; repaint(); }
+            if (tt > 2.2 && !st.th) { st.th = true; outH = true; TH.empty(); tPop.position.set(mouth.x - .3, mouth.y + .3, .3); tPop.visible = true; tH2.position.set(mouth.x - .3, mouth.y + .4, .3); tH2.visible = true; repaint(); }
           } else {
             const g = ss(tt, 2.2, 3.2); spl.flame.scale.setScalar(1 + 1.3 * g); spl.outer.material.color.copy(mixHex(0xf0953a, 0xffc35a, g));
-            if (tt > 2.4 && !st.to) { st.to = true; outO = true; TO.empty(); tGlow.position.set(mouth.x + .05, mouth.y + .85, .3); tGlow.visible = true; tO2.position.set(mouth.x + .05, mouth.y + .95, .3); tO2.visible = true; repaint(); }
+            if (tt > 2.4 && !st.to) { st.to = true; outO = true; TO.empty(); tGlow.position.set(mouth.x + .3, mouth.y + .3, .3); tGlow.visible = true; tO2.position.set(mouth.x + .3, mouth.y + .4, .3); tO2.visible = true; repaint(); }
           }
           if (tt > 3.6) { test = null; spl.visible = false; }
         }
@@ -553,7 +553,7 @@ SC.water = { type: 'decomp', cam: [-1.6, 4.5, 11.2], target: [-1.85, 2.05, 0.6],
 };
 
 /* ---------- تفاعلات التفكك: heating CaCO3 (p136) ---------- */
-SC.caco3 = { type: 'decomp', cam: [-1.35, 3.7, 8.7], target: [-1.5, 1.65, 0],
+SC.caco3 = { type: 'decomp', cam: [0.84, 5.07, 7.57], target: [-0.22, 1.67, 0],
   cap: 'تفاعلات التّفكّك – نشاط (ص 136): عند تسخين كربونات الكالسيوم إلى درجة حرارة معيّنة، ينطلق غاز يعكّر رائق الكلس. أسخّن الأنبوب وأراقب رائق الكلس.',
   build({ st }) {
     const root = new THREE.Group();
@@ -592,7 +592,7 @@ SC.caco3 = { type: 'decomp', cam: [-1.35, 3.7, 8.7], target: [-1.5, 1.65, 0],
 };
 
 /* ---------- تفاعلات الإزاحة: iron nail in CuSO4, copper in FeSO4 (pp 137-138) ---------- */
-SC.nail = { type: 'disp', cam: [-1.9, 4.2, 9.3], target: [-2.1, 2.1, 0.5],
+SC.nail = { type: 'disp', cam: [-0.16, 4.59, 7.37], target: [-1.12, 1.5, 0.5],
   cap: 'تفاعلات الإزاحة – أجرّب وأستنتج (ص 137-138): أغمس مسمار الحديد في محلول مائي لكبريتات النّحاس ذي اللّون الأزرق، وأتركه فترة من الزّمن، ثمّ أكرّر التّجربة بغمس صفيحة النّحاس في محلول كبريتات الحديد II. ماذا ألاحظ؟',
   build({ st, ctx, repaint }) {
     const root = new THREE.Group();
@@ -668,7 +668,7 @@ SC.nail = { type: 'disp', cam: [-1.9, 4.2, 9.3], target: [-2.1, 2.1, 0.5],
 };
 
 /* ---------- تفاعلات الإزاحة: Zn in HCl (p139 solved) ---------- */
-SC.zn = { type: 'disp', cam: [-0.4, 3.3, 6.6], target: [-0.55, 1.65, 0.2],
+SC.zn = { type: 'disp', cam: [0.77, 3.22, 4.92], target: [0.1, 1.1, 0.19],
   cap: 'تفاعلات الإزاحة – تطبيق محلول (ص 139): عند غمس قطعة من الزّنك في محلول حمض كلور الماء تنطلق فقاعات غازيّة مع تآكل الزّنك.',
   build({ st }) {
     const root = new THREE.Group();
@@ -724,7 +724,7 @@ const DEP = { Cu: COL.copper, Ag: 0xdadcdc, Fe: 0x4a4e52, Zn: 0x8b939a };
 const LOCK = new Set(['Fe|Zn', 'Al|H', 'Au|H', 'Cu|H', 'Fe|H', 'Zn|Fe', 'Ag|Fe', 'Au|Fe', 'Mg|Cu', 'Cu|Ag', 'Al|Ag']);
 const pairOf = st => ({ M: METALS[clamp(st.metal | 0, 0, METALS.length - 1)], S: SOLS[clamp(st.sol | 0, 0, SOLS.length - 1)] });
 const isLocked = st => { const { M, S } = pairOf(st); return LOCK.has(M.s + '|' + S.el); };
-SC.series = { type: 'disp', cam: [-1.3, 4.6, 10.5], target: [-1.55, 2.2, -0.45],
+SC.series = { type: 'disp', cam: [1.43, 6.8, 9.73], target: [0, 2.22, -0.46],
   cap: 'تفاعلات الإزاحة – إضاءة (ص 139): رُتّبت العناصر بحسب نشاطها الكيميائيّ. أختار معدناً ومحلولاً بالنّقر عليهما، وأتوقّع: هل يحدث تفاعل إزاحة؟ ثمّ أغمس المعدن في المحلول.',
   build({ st, repaint }) {
     const root = new THREE.Group();
@@ -833,7 +833,7 @@ SC.series = { type: 'disp', cam: [-1.3, 4.6, 10.5], target: [-1.55, 2.2, -0.45],
 
 /* ---------- تفاعلات التبادل الثنائي: AgNO3 + NaCl (pp 140-141), CuSO4 + KOH (p141 solved) ---------- */
 function doubleScene(o) {
-  return { type: 'double', cam: [-0.4, 4.3, 9.8], target: [-0.6, 1.8, 0], cap: o.cap,
+  return { type: 'double', cam: [2.01, 5.25, 8.53], target: [0.81, 1.42, 0], cap: o.cap,
     build({ st, ctx }) {
       const root = new THREE.Group();
       const TB = makeBeaker({ r: .3, h: .75, name: o.tName }); TB.position.set(.2, 0, 0); TB.setLevel(.45); TB.setColor(o.tCol); TB.setOpacity(o.tCol === COL.water ? .45 : .78); root.add(TB);

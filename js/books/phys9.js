@@ -123,7 +123,7 @@ export const LABS = {
   // Unit 4 (chemistry shares js/chem.js)
   solution: { g: 8, shift: .135, load: () => import('../labs/solution.js') }, salts: { g: 8, shift: .135, load: () => import('../labs/salts.js') },
   acidbase: { g: 9, shift: .135, load: () => import('../labs/acidbase.js') }, conductivity: { g: 9, shift: .135, load: () => import('../labs/conductivity.js') },
-  reactions: { g: 10, shift: .135, load: () => import('../labs/reactions.js') },
+  reactions: { g: 10, load: () => import('../labs/reactions.js') },
   // Unit 5
   molecules: { g: 11, shift: .135, load: () => import('../labs/molecules.js') }, refinery: { g: 11, shift: .135, load: () => import('../labs/refinery.js') },
   // Unit 6
