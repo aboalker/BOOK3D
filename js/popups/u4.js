@@ -284,7 +284,7 @@ function buildRig(g, s, o) {
 const acidRig = strong => (g, s) => buildRig(g, s, {
   supply: 'منبع للتّيّار المتواصل', vessel: 'وعاء فولتا', arrows: true, seed: strong ? 3 : 5,
   sol: strong ? 'محلول ممدّد لحمض كلور الماء: حمض قويّ' : 'محلول ممدّد لحمض الخلّ: حمض ضعيف',
-  cat: ['أيون الهيدروجين H⁺', 0xd8352a], an: [strong ? 'أيون الكلور Cl⁻' : 'أيون الخلات CH₃COO⁻', 0x4a4f55],
+  cat: ['أيون الهيدروجين H⁺', 0xd8352a], an: [strong ? 'أيون الكلور Cl⁻' : 'أيون سالب CH₃COO⁻', 0x4a4f55],
   n: strong ? 3 : 1, mol: strong ? 0 : 2, molName: 'جزيء حمض الخلّ غير المتأيّن', bright: strong ? 1 : .3,
 });
 const baseRig = strong => (g, s) => buildRig(g, s, {
@@ -475,12 +475,12 @@ function buildNail(g, s) {
   const t2 = tube(m, .303, 0, D, H, { level: .41, color: LIQ.cuso4 }); named(t2, 'أنبوب اختبار'); named(t2.liquid, 'المحلول: أيونات النّحاس Cu²⁺ الزّرقاء تحلّ محلّها أيونات الحديد Fe²⁺ الخضراء');
   const { a, b } = nail(.303, 'مسمار الحديد');
   const surf = surfaceY(t2), N = 46, cu = named(new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), mat(0xa4532c, { roughness: .7, flatShading: true }), N), 'طبقة حمراء من النّحاس');
-  m.add(cu); const R = rng(4), P = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = V(), dir = V().subVectors(b, a).normalize();
+  m.add(cu); const R = rng(4), P = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = V();
   for (let i = 0; i < N; i++) {
     const y = lerp(a.y + .01, surf - .01, R()), k = (y - a.y) / (b.y - a.y), ang = R() * TAU;
     P.push({ p: V(lerp(a.x, b.x, k) + Math.cos(ang) * .009, y, Math.sin(ang) * .009), r: .006 + R() * .006, d: R(), rot: [R() * 6, R() * 6, R() * 6] });
   }
-  const cB = new THREE.Color(LIQ.cuso4), cG = new THREE.Color(0x8fcca0), tc = new THREE.Color(), T = 10; void dir;
+  const cB = new THREE.Color(LIQ.cuso4), cG = new THREE.Color(0x8fcca0), tc = new THREE.Color(), T = 10;
   return {
     update(dt, t) {
       const u = mod(t, T), k = smooth(.5, 7, u) * (1 - smooth(T - .5, T, u));
@@ -753,18 +753,12 @@ function buildDissolve(g, s) {
           const j = i * 4 + n, w = wat[j];
           tmp.copy(w.home); tmp.y += .015 * Math.sin(t + w.ph);
           d.copy(dv); u1.crossVectors(d, Math.abs(d.z) < .9 ? V(0, 0, 1) : V(0, 1, 0)).normalize();
-          if (f.q.na) {   // oxygen (partly negative) towards Na+
-            O.copy(P).addScaledVector(d, f.rI + rO + .004);
-            H1.copy(O).addScaledVector(d, (rO + rH) * .62).addScaledVector(u1, (rO + rH) * .79); H2.copy(O).addScaledVector(d, (rO + rH) * .62).addScaledVector(u1, -(rO + rH) * .79);
-          } else {        // hydrogen (partly positive) towards Cl-
-            H1.copy(P).addScaledVector(d, f.rI + rH + .002); O.copy(H1).addScaledVector(d, rH + rO * .75);
-            H2.copy(O).addScaledVector(d, (rO + rH) * .25).addScaledVector(u1, (rO + rH) * .97);
-          }
-          const a = smooth(f.t0 - 1, f.t0 + .8, u);
-          O.lerpVectors(tmp, O, a); H1.sub(P).add(O).sub(P).lerp(H1, 0); // keep shape: shift H's with O
-          H1.copy(O).add(d.copy(dv).multiplyScalar(0)); // placeholder overwritten below
-          if (f.q.na) { H1.copy(O).addScaledVector(dv, (rO + rH) * .62).addScaledVector(u1, (rO + rH) * .79); H2.copy(O).addScaledVector(dv, (rO + rH) * .62).addScaledVector(u1, -(rO + rH) * .79); }
-          else { H1.copy(O).addScaledVector(dv, -(rH + rO * .75)); H2.copy(O).addScaledVector(dv, (rO + rH) * .25).addScaledVector(u1, (rO + rH) * .97); }
+          // bound position: oxygen (partly negative) faces Na+, one hydrogen (partly positive) faces Cl-
+          if (f.q.na) O.copy(P).addScaledVector(d, f.rI + rO + .004);
+          else O.copy(P).addScaledVector(d, f.rI + 2 * rH + rO * .75 + .002);
+          O.lerpVectors(tmp, O, smooth(f.t0 - 1, f.t0 + .8, u));   // the molecule swims in from the solution
+          if (f.q.na) { H1.copy(O).addScaledVector(d, (rO + rH) * .62).addScaledVector(u1, (rO + rH) * .79); H2.copy(O).addScaledVector(d, (rO + rH) * .62).addScaledVector(u1, -(rO + rH) * .79); }
+          else { H1.copy(O).addScaledVector(d, -(rH + rO * .75)); H2.copy(O).addScaledVector(d, (rO + rH) * .25).addScaledVector(u1, (rO + rH) * .97); }
           setW(j, O, H1, H2, Math.max(.0001, fade));
         });
       });
