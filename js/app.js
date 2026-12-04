@@ -402,7 +402,7 @@ function openHints(pg) {
       const v = document.createElement('div'); v.className = 'verdict';
       q.c.forEach((txt, i) => {
         const b = document.createElement('button'); b.className = 'ch';
-        b.innerHTML = q.c.length > 2 ? `<i>${'abcd'[i]}</i>${txt}` : txt;
+        b.innerHTML = q.c.length > 2 ? `<i>${'abcdefgh'[i]}</i>${txt}` : txt;
         b.onclick = () => {
           if (i === q.ca) {
             c.querySelectorAll('.ch').forEach(x => x.disabled = true); b.classList.add('ok');
