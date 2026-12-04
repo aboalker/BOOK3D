@@ -1,6 +1,6 @@
 import { THREE, RoundedBoxGeometry, V, mat, named, makeBeaker, makeTestTube, LIQ, glassMat, liquidMat } from '../chem.js';
 import { shadows, easeIO } from '../core.js';
-import { makeTag, camTween } from './energy.js';
+import { camTween } from './energy.js';
 
 /*
  * «الكشف عن الحموض والأسس» with litmus («عبّاد الشّمس»), and the neutralisation that prepares a salt
@@ -38,16 +38,45 @@ const CAP = {
 
 function applyVariant(L, st) { const v = st.variant && L.variants?.[st.variant]; if (v) Object.assign(st, structuredClone(v.state)); delete st.variant; }
 
-/** Small folded paper card standing on the table (tent card), text drawn with makeTag (supports `_n` subscripts).
- *  Depth-tested, so it never covers the glassware. card.set(lines) redraws. Origin at the table, centred. */
+/** Small folded paper card standing on the table (tent card). Each line is measured and its font shrunk to fit the
+ *  card width with padding; `_n` makes n a lowered subscript (CH_3COOH). Drawn at 2x for crisp text. Depth-tested, so it
+ *  never covers the glassware. card.set(lines) redraws. Origin at the table, centred. */
 function makeCard(lines, { w = 320, h = 110, height = .1, size = 48 } = {}) {
-  const tag = makeTag({ w, h, height: 1, size, bg: 'rgba(250,249,244,1)' }); tag.set(lines);
-  const H = height, W = height * w / h, a = .36, g = new THREE.Group();
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tag.material.map, roughness: .85, alphaTest: .4 }));
+  const R = 2, cv = document.createElement('canvas'); cv.width = w * R; cv.height = h * R; const c = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const FONT = '"IBM Plex Sans Arabic", "Segoe UI", sans-serif';
+  const rr = (x, y, ww, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
+  const segs = s => { const out = []; let buf = ''; for (let i = 0; i < s.length; i++) { if (s[i] === '_' && i + 1 < s.length) { if (buf) out.push({ t: buf }); buf = ''; out.push({ t: s[++i], sub: true }); } else buf += s[i]; } if (buf) out.push({ t: buf }); return out; };
+  const fitLine = (s, cx, cy, px, maxW, weight) => {
+    c.fillStyle = '#14231E'; c.textBaseline = 'middle';
+    if (/[؀-ۿ]/.test(s)) {
+      c.font = `${weight} ${px}px ${FONT}`; const tw = c.measureText(s).width || 1;
+      if (tw > maxW) { px = Math.floor(px * maxW / tw); c.font = `${weight} ${px}px ${FONT}`; }
+      c.direction = 'rtl'; c.textAlign = 'center'; c.fillText(s, cx, cy); c.direction = 'ltr'; return;
+    }
+    const parts = segs(s), measure = p => { let W = 0; parts.forEach(q => { c.font = `${weight} ${q.sub ? Math.round(p * .66) : p}px ${FONT}`; q.w = c.measureText(q.t).width || 0; W += q.w; }); return W; };
+    let W = measure(px); if (W > maxW) { px = Math.floor(px * maxW / W); W = measure(px); }
+    let x = cx - W / 2; c.textAlign = 'left';
+    parts.forEach(q => { c.font = `${weight} ${q.sub ? Math.round(px * .66) : px}px ${FONT}`; c.fillText(q.t, x, q.sub ? cy + px * .28 : cy); x += q.w; });
+  };
+  let last = null;
+  const draw = ls => {
+    ls = [].concat(ls).filter(x => x); const key = ls.join('|'); if (key === last) return; last = key;
+    const W = cv.width, H = cv.height, pad = 18 * R, padY = 10 * R;
+    c.clearRect(0, 0, W, H);
+    rr(2 * R, 2 * R, W - 4 * R, H - 4 * R, 14 * R); c.fillStyle = '#faf9f4'; c.fill();
+    c.strokeStyle = 'rgba(20,35,30,.22)'; c.lineWidth = 1.5 * R; c.stroke();
+    const n = Math.max(1, ls.length), lh = (H - 2 * padY) / n;
+    ls.forEach((s, i) => fitLine(s, W / 2, padY + lh * (i + .5) + R, Math.round(Math.min(size * R, lh * .72)), W - 2 * pad, n > 1 && i === 0 ? 600 : 500));
+    tex.needsUpdate = true;
+  };
+  draw(lines);
+  const H = height, Wd = height * w / h, a = .36, g = new THREE.Group();
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(Wd, H), new THREE.MeshStandardMaterial({ map: tex, roughness: .85, alphaTest: .4 }));
   front.rotation.x = -a; front.position.set(0, H * Math.cos(a) / 2 + .003, H * Math.sin(a) / 2);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(W * .94, H * .94), mat(0xe9e5da, { roughness: .9, side: THREE.DoubleSide }));
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(Wd * .94, H * .94), mat(0xe9e5da, { roughness: .9, side: THREE.DoubleSide }));
   back.rotation.x = a; back.position.set(0, H * Math.cos(a) / 2, -H * Math.sin(a) / 2);
-  g.add(front, back); g.set = l => tag.set(l); g.userData.tag = tag;
+  g.add(front, back); g.set = draw;
   return g;
 }
 const hex = c => '#' + c.getHexString();

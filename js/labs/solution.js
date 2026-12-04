@@ -204,22 +204,29 @@ const SCENES = {
 const VARIANTS = {
   mix: { state: { scene: 'mix', mx: [0, 0, 0, 0] }, caption: 'أضع كمّيّة قليلة من كلوريد الصّوديوم في البيشر الأوّل، ثمّ أحرّكه وأنتظر عدّة دقائق. ماذا ألاحظ؟ ثمّ أكرّر التجربة مع كلّ من برمنغنات البوتاسيوم وكربونات الكالسيوم والزيت.' },
   prep: { state: { scene: 'prep', m: 58.5, V: 1, ps: 0, cg: false }, caption: 'أحضّر محلولاً لكلوريد الصّوديوم: أتّبع خطوات التجربة بالترتيب، ثمّ أحسب النسبتين n/V وm/V.' },
-  app: { state: { scene: 'app', m: 3.65, V: .1, cg: true }, caption: 'تطبيق محلول: محلول لحمض كلور الماء حجمه 100 mL يحوي 3.65 g من الحمض. أحسب التركيز الغرامي والتركيز المولي لهذا المحلول (H:1, Cl:35.5).' },
+  app: { state: { scene: 'app', mA: 3.65, VA: 100, cg: true }, caption: 'تطبيق محلول: محلول لحمض كلور الماء حجمه 100 mL يحوي 3.65 g من الحمض. أحسب التركيز الغرامي والتركيز المولي لهذا المحلول (H:1, Cl:35.5).' },
   dilute: { state: { scene: 'dilute', C1: .2, V1: 100, Vw: 100, added: false }, caption: 'تطبيق محلول: لديك 100 mL من محلول لهيدروكسيد الصّوديوم تركيزه 0.2 mol.L⁻¹، أضيف إليه 100 mL من الماء المقطّر. أحسب تركيز محلول هيدروكسيد الصّوديوم بعد التمديد.' },
 };
 const isPrep = st => st.scene === 'prep' || st.scene === 'app';
+/** Typed values bypass the slider steps: snap every control back onto its grid (keeps exercise data unreachable). */
+function snapAll(st) {
+  for (const c of LAB.ctl) { const v = st[c.k]; if (typeof v !== 'number') continue; const s = +clamp(c.min + Math.round((v - c.min) / c.step) * c.step, c.min, c.max).toFixed(4); if (s !== v) st[c.k] = s; }
+}
 
 const LAB = {
   id: 'solution', tab: 'المحاليل المائية',
   title: 'المحاليل المائية: المحلول وتركيزه وتمديده',
   lead: 'يتكوّن المحلول من مادّة مذيبة (المُحِلّ) ومن مادّة مُذابة (المُنحلّ). تسمّى نسبة عدد مولات المادّة المذابة إلى حجم المحلول بالتركيز المولي للمحلول <span class="ltr">C<sub>(mol.l⁻¹)</sub> = n / V</span>، وتسمّى نسبة كتلة المادّة المذابة إلى حجم المحلول بالتركيز الغرامي للمحلول <span class="ltr">C<sub>(g.l⁻¹)</sub> = m / V</span>. قانون التمديد: <span class="ltr">C<sub>1</sub> × V<sub>1</sub> = C<sub>2</sub> × V<sub>2</sub></span>.',
   caption: VARIANTS.mix.caption,
-  state: { scene: 'mix', mx: [0, 0, 0, 0], m: 58.5, V: 1, ps: 0, cg: false, C1: .2, V1: 100, Vw: 100, added: false },
+  state: { scene: 'mix', mx: [0, 0, 0, 0], m: 58.5, V: 1, ps: 0, cg: false, mA: 3.65, VA: 100, C1: .2, V1: 100, Vw: 100, added: false },
   variants: VARIANTS,
   ctl: [
-    { k: 'm', l: 'كتلة المادّة المذابة m', min: .5, max: 120, step: .05, u: 'g', show: isPrep },
-    { k: 'V', l: 'حجم المحلول V', min: .1, max: 1, step: .05, u: 'L', show: isPrep },
-    { k: 'C1', l: 'تركيز المحلول قبل التمديد C₁', min: .05, max: 1, step: .05, u: 'mol.L⁻¹', show: st => st.scene === 'dilute' },
+    // ranges and steps keep the book's solved examples and avoid the data of the unsolved exercises (p111 نشاط, p114 Q2.1, p115 problems)
+    { k: 'm', l: 'كتلة المادّة المذابة m', min: .5, max: 120, step: .05, u: 'g', show: st => st.scene === 'prep' },
+    { k: 'V', l: 'حجم المحلول V', min: .25, max: 1, step: .25, u: 'L', show: st => st.scene === 'prep' },
+    { k: 'mA', l: 'كتلة المادّة المذابة m', min: .5, max: 8, step: .05, u: 'g', show: st => st.scene === 'app' },
+    { k: 'VA', l: 'حجم المحلول V', min: 40, max: 490, step: 30, u: 'mL', show: st => st.scene === 'app' },
+    { k: 'C1', l: 'تركيز المحلول قبل التمديد C₁', min: .05, max: .95, step: .15, u: 'mol.L⁻¹', show: st => st.scene === 'dilute' },
     { k: 'V1', l: 'حجم المحلول قبل التمديد V₁', min: 20, max: 250, step: 10, u: 'mL', show: st => st.scene === 'dilute' },
     { k: 'Vw', l: 'حجم الماء المقطّر المضاف', min: 0, max: 300, step: 10, u: 'mL', show: st => st.scene === 'dilute' },
   ],
@@ -271,6 +278,7 @@ const LAB = {
       probe: () => parts[st.scene].probe?.() || { pos: V(), show: false },
       readout: () => parts[st.scene].readout(),
       update(dt, t) {
+        snapAll(st);
         if (shown !== st.scene) show(st.scene, true);
         cam.update(dt);
         parts[st.scene].update(dt, t);
@@ -561,23 +569,24 @@ function buildApp(g, st) {
   for (let i = 1; i <= 9; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(i % 5 ? .06 : .12, .006, .006), basic(0x23282b, { opacity: .55 })); t.position.set(-r * .55, .01 + levelOf(vsFake, i * 100) * h * .92, r * .84); t.rotation.y = .55; bt.add(t); }
   const board = makeTag({ w: 900, h: 400, height: .72, size: 44 }); board.position.set(1.05, 1.1, -.3); g.add(board);
   return {
-    reset() { st.m = 3.65; st.V = .1; },
+    reset() { st.mA = 3.65; st.VA = 100; },
     update() {
-      const k = levelOf(vsFake, st.V * 1000); liq.scale.y = Math.max(.001, k * h * .92); liq.position.y = liq.scale.y / 2 + .01;
-      const Cg = st.m / st.V, n = st.m / M_HCL, Cm = n / st.V;
+      const m = st.mA, Vl = st.VA / 1000;
+      const k = levelOf(vsFake, st.VA); liq.scale.y = Math.max(.001, k * h * .92); liq.position.y = liq.scale.y / 2 + .01;
+      const Cg = m / Vl, n = m / M_HCL, Cm = n / Vl;
       board.set([
-        `V = ${nf(st.V * 1000)} mL = ${nf(st.V)} L`,
-        `C_{(g.l^{-1})} = m / V = ${nf(st.m)} / ${nf(st.V)} = ${nf(Cg)} g.L^{-1}`,
+        `V = ${nf(st.VA)} mL = ${nf(Vl)} L`,
+        `C_{(g.l^{-1})} = m / V = ${nf(m)} / ${nf(Vl)} = ${nf(Cg)} g.L^{-1}`,
         'M = 35.5 + 1 = 36.5 g.mol^{-1}',
-        `n = m / M = ${nf(st.m)} / 36.5 = ${nf(n)} mol`,
-        `C_{(mol.l^{-1})} = n / V = ${nf(n)} / ${nf(st.V)} = ${nf(Cm)} mol.L^{-1}`,
+        `n = m / M = ${nf(m)} / 36.5 = ${nf(n)} mol`,
+        `C_{(mol.l^{-1})} = n / V = ${nf(n)} / ${nf(Vl)} = ${nf(Cm)} mol.L^{-1}`,
       ]);
     },
     readout() {
-      const n = st.m / M_HCL;
+      const m = st.mA, Vl = st.VA / 1000, n = m / M_HCL;
       const note = 'الكتلة الموليّة لحمض كلور الماء M = 35.5 + 1 = 36.5 g.mol⁻¹. أغيّر الكتلة m أو الحجم V وأراقب كيف يتغيّر التركيز.';
-      if (st.cg) return { cap: 'التركيز الغرامي لمحلول حمض كلور الماء', value: st.m / st.V, unit: 'g.L⁻¹', formula: `C(g.l⁻¹) = m / V = ${nf(st.m)} / ${nf(st.V)}`, note };
-      return { cap: 'التركيز المولي لمحلول حمض كلور الماء', value: n / st.V, unit: 'mol.L⁻¹', formula: `C(mol.l⁻¹) = n / V = ${nf(n)} / ${nf(st.V)}`, note };
+      if (st.cg) return { cap: 'التركيز الغرامي لمحلول حمض كلور الماء', value: m / Vl, unit: 'g.L⁻¹', formula: `C(g.l⁻¹) = m / V = ${nf(m)} / ${nf(Vl)}`, note };
+      return { cap: 'التركيز المولي لمحلول حمض كلور الماء', value: n / Vl, unit: 'mol.L⁻¹', formula: `C(mol.l⁻¹) = n / V = ${nf(n)} / ${nf(Vl)}`, note };
     },
   };
 }
@@ -635,7 +644,7 @@ function buildDilute(g, st) {
       const V2 = st.V1 + st.Vw, C2 = st.C1 * st.V1 / V2;
       board.set(st.added && !tools.busy()
         ? [`n_{1} = n_{2} = ${nf(n)} mol`, `V_{2} = ${nf(st.V1)} + ${nf(st.Vw)} = ${nf(V2)} mL`, `${nf(st.C1)} × ${nf(st.V1)} = C_{2} × ${nf(V2)}  ⟹  C_{2} = ${nf(C2)} mol.L^{-1}`]
-        : [`n_{1} = C_{1} × V_{1} = ${nf(n)} mol`, `V_{1} = ${nf(st.V1)} mL`, `C_{1} = ${nf(st.C1)} mol.L^{-1}`]);
+        : [`V_{1} = ${nf(st.V1)} mL`, `C_{1} = ${nf(st.C1)} mol.L^{-1}`]);
     },
     readout() {
       const V2 = st.V1 + st.Vw, C2 = st.C1 * st.V1 / V2;
