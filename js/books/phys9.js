@@ -95,7 +95,9 @@ export const PAGE_LAB = {
   // Unit 4
   118: ['conductivity', 'acid', 'قوّة الحمض'], 119: ['acidbase', 'acid', 'كشف الحموض'],
   126: ['conductivity', 'base', 'قوّة الأساس'], 127: ['acidbase', 'base', 'كشف الأسس'], 128: ['acidbase', 'home', 'النشاط'],
-  147: ['acidbase', 'neut', 'التعديل'], 148: ['acidbase', 'neut'], 154: ['conductivity', 'salt', 'ناقليّة الأملاح'],
+  109: ['solution', 'mix', 'ذوبان المواد'], 110: ['solution', 'prep', 'تحضير محلول'], 111: ['solution', 'app', 'تطبيق محلول'], 112: ['solution', 'dilute', 'تمديد المحلول'], 113: ['solution', 'dilute'],
+  147: ['salts', 'neut', 'تفاعل التعديل'], 148: ['salts', 'neut'], 150: ['salts', 'colors', 'ألوان الأملاح'], 151: ['salts', 'dissolve', 'ذوبان الملح'], 152: ['salts', 'dissolve', 'تأيّن الملح'], 153: ['salts', 'precip', 'راسب أبيض'],
+  154: ['conductivity', 'salt', 'ناقليّة الأملاح'],
   // Unit 5
   166: ['conductivity', 'organic', 'عضويّة ولاعضويّة'], 167: ['conductivity', 'organic'],
   // Unit 6

@@ -123,6 +123,16 @@ function camTween(ctx) {
 }
 /** Hide a scene from rendering and from picking (layer 1), or show it again. */
 function setShown(o, on) { o.visible = on; o.traverse(c => c.layers.set(on ? 0 : 1)); }
+/** Camera that keeps the bench centred in the part of the canvas not covered by the side panel (left ~27%). */
+const view = (cx, cy, cz, d, elev = .42) => ({ cam: [cx - .15 * d, cy + d * elev, cz + d * .9], target: [cx - .15 * d, cy, cz] });
+/** Thin curved rim of liquid against the glass (meniscus) that follows vessel.setLevel; shares the liquid material. */
+function addMeniscus(vs) {
+  const liq = vs.liquid, r = vs.radius * .94;
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r, .011, 6, 48), liq.material); m.rotation.x = Math.PI / 2; vs.add(m);
+  const set = vs.setLevel;
+  vs.setLevel = k => { set(k); m.visible = liq.visible; m.position.y = vs.top() - .004; };
+  vs.setLevel(vs.userData.level); return vs;
+}
 /** liquid height fraction (for vessel.setLevel) of `mL` in a chem.js vessel */
 const levelOf = (vs, mL) => { const rc = vs.radius * .95 * 10; return (mL / (Math.PI * rc * rc)) / 10 / (vs.height * .92); };
 const surfY = vs => vs.top();
@@ -186,10 +196,10 @@ const OBS = {
 const M_NACL = 58.5, M_HCL = 36.5;
 const MIX_X = [1.2, .4, -.4, -1.2];        // first beaker on the right, as in the book's figure
 const SCENES = {
-  mix: { cam: [0, 1.55, 3.7], target: [0, .38, .15] },
-  prep: { cam: [-.3, 2.3, 5.2], target: [-.3, .75, 0] },
-  app: { cam: [0, 1.6, 3.9], target: [.2, .7, 0] },
-  dilute: { cam: [0, 1.9, 4.4], target: [0, .6, 0] },
+  mix: view(0, .4, .2, 4.3, .36),
+  prep: view(-.35, .85, 0, 6.2),
+  app: view(.25, .75, 0, 4.2),
+  dilute: view(.2, .7, 0, 4.6),
 };
 const VARIANTS = {
   mix: { state: { scene: 'mix', mx: [0, 0, 0, 0] }, caption: 'أضع كمّيّة قليلة من كلوريد الصّوديوم في البيشر الأوّل، ثمّ أحرّكه وأنتظر عدّة دقائق. ماذا ألاحظ؟ ثمّ أكرّر التجربة مع كلّ من برمنغنات البوتاسيوم وكربونات الكالسيوم والزيت.' },
@@ -235,7 +245,7 @@ const LAB = {
   build(g, st, ctx) {
     if (st.variant) { const v = VARIANTS[st.variant]; if (v) Object.assign(st, structuredClone(v.state)); delete st.variant; }
     if (!SCENES[st.scene]) st.scene = 'mix';
-    if (!Array.isArray(st.mx)) st.mx = [0, 0, 0, 0];
+    Object.assign(st, { mx: [0, 0, 0, 0], ps: 0, added: false });   // animations do not survive a rebuild: start the steps again
     const cam = camTween(ctx);
     const scenes = {};
     for (const k of Object.keys(SCENES)) { scenes[k] = new THREE.Group(); g.add(scenes[k]); }
@@ -246,7 +256,7 @@ const LAB = {
     shadows(g);
     const parts = { mix, prep, app, dilute: dil };
     let shown = null;
-    const show = (k, tween) => { shown = k; for (const s of Object.keys(scenes)) setShown(scenes[s], s === k); if (tween) cam.go(SCENES[k].cam, SCENES[k].target); };
+    const show = (k, tween) => { shown = k; for (const s of Object.keys(scenes)) setShown(scenes[s], s === k); if (tween) { cam.go(SCENES[k].cam, SCENES[k].target); ctx.setCaption?.(VARIANTS[k].caption); } };
     show(st.scene, false);
     const go = k => { if (st.scene === k) return; st.scene = k; show(k, true); };
     const S = SCENES[st.scene];
@@ -276,7 +286,7 @@ function buildMix(g, st) {
   const shelf = named(new THREE.Mesh(new RoundedBoxGeometry(3.4, .06, 1.5, 3, .02), mat(0xc8894e, { roughness: .7 })), 'سطح العمل'); shelf.position.set(0, .03, .2); g.add(shelf);
   const B = SUBS.map((s, i) => {
     const bk = makeBeaker({ r: R, h: H }); named(bk, `البيشر ${s.ord}: 50 mL ماء مقطّر`);
-    bk.position.set(MIX_X[i], .06, 0); bk.setLevel(LV); g.add(bk);
+    bk.position.set(MIX_X[i], .06, 0); addMeniscus(bk); bk.setLevel(LV); g.add(bk);
     const surf = surfY(bk), Rin = R * .93;
     const tag = makeTag({ w: 420, h: 96, height: .17, size: 40 }); tag.set(s.n); tag.position.set(MIX_X[i], .02, .62); g.add(tag);
     const res = makeTag({ w: 360, h: 96, height: .16, size: 40, color: '#0A352B', bg: 'rgba(227,237,233,.95)' }); res.position.set(MIX_X[i], H + .32, 0); res.visible = false; g.add(res);
@@ -449,7 +459,7 @@ function buildPrep(g, st) {
   const dg = new THREE.Mesh(new THREE.SphereGeometry(.3, 28, 8, 0, Math.PI * 2, Math.PI * .8, Math.PI * .2), glassM()); dg.rotation.x = Math.PI; dg.position.y = .29; dish.add(dg);
   const heap = named(new THREE.Mesh(new THREE.SphereGeometry(.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xf5f4f0, { roughness: .95 })), 'ملح كلوريد الصّوديوم'); heap.scale.set(1, .5, 1); heap.position.y = .01; heap.visible = false; dish.add(heap);
   const jar = makeBottle({ name: 'ملح كلوريد الصّوديوم', label: ['NaCl', 'كلوريد الصّوديوم'], r: .16, h: .32, liquid: 0xf2f1ec, liqOpacity: 1, cap: 0x2a5f8a }); jar.position.set(-2.65, Y0, .2); g.add(jar);
-  const vs = makeBeaker({ r: .58, h: 1.25 }); named(vs, 'وعاء زجاجيّ'); vs.position.set(.35, Y0, 0); vs.setLevel(0); g.add(vs);
+  const vs = makeBeaker({ r: .58, h: 1.25 }); named(vs, 'وعاء زجاجيّ'); vs.position.set(.35, Y0, 0); addMeniscus(vs); vs.setLevel(0); g.add(vs);
   volumeMarks(g, vs, .35, 0, [[250, '0.25 L'], [500, '0.5 L'], [750, '0.75 L'], [1000, '1 L']]);
   const wb = makeBottle({ name: 'ماء مقطّر', label: ['ماء مقطّر'], r: .2, h: .62, liquid: LIQ.water, cap: 0x2b6b8a }); wb.position.set(1.75, Y0, -.05); g.add(wb);
   const spoon = makeSpatula(); const spoonHome = V(-2.25, Y0 + .02, .75); spoon.position.copy(spoonHome); spoon.rotation.y = .4; g.add(spoon);
@@ -457,7 +467,7 @@ function buildPrep(g, st) {
   const restRod = () => { rod.position.copy(rodHome); rod.rotation.set(0, 0, Math.PI / 2 - .04); }; restRod();
   const grains = makeGrains(vs, 90, { color: 0xf7f7f4, size: .022, shape: 'box', name: 'بلّورات كلوريد الصّوديوم' });
   const stream = makeStream(LIQ.water, .018); g.add(stream);
-  const board = makeTag({ w: 860, h: 300, height: .78, size: 46 }); board.position.set(-.55, 2.05, -.2); g.add(board);
+  const board = makeTag({ w: 860, h: 300, height: .5, size: 46 }); board.position.set(-.6, 2.0, -.4); g.add(board);
   let water = 0, shownM = 0, stir = 0, dissolving = false;   // water in mL, balance reading
   const W = V(), L = V();
   const pourWater = (toML, dur) => {
@@ -549,7 +559,7 @@ function buildApp(g, st) {
   const lb = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.01, r * 1.01, .34, 32, 1, true, -.8, 1.6), new THREE.MeshStandardMaterial({ map: labelTex(['HCl', 'حمض كلور الماء']), roughness: .8 })); lb.position.y = h * .55; bt.add(lb);
   const vsFake = { radius: r, height: h };
   for (let i = 1; i <= 9; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(i % 5 ? .06 : .12, .006, .006), basic(0x23282b, { opacity: .55 })); t.position.set(-r * .55, .01 + levelOf(vsFake, i * 100) * h * .92, r * .84); t.rotation.y = .55; bt.add(t); }
-  const board = makeTag({ w: 900, h: 400, height: 1.0, size: 44 }); board.position.set(.85, 1.25, -.1); g.add(board);
+  const board = makeTag({ w: 900, h: 400, height: .72, size: 44 }); board.position.set(1.05, 1.1, -.3); g.add(board);
   return {
     reset() { st.m = 3.65; st.V = .1; },
     update() {
@@ -577,16 +587,16 @@ function buildDilute(g, st) {
   const tools = runner();
   const bench = named(new THREE.Mesh(new RoundedBoxGeometry(3.8, .06, 1.6, 3, .02), mat(0xc8894e, { roughness: .7 })), 'سطح العمل'); bench.position.set(0, .03, 0); g.add(bench);
   const Y0 = .06;
-  const bk = makeBeaker({ r: .5, h: 1.05 }); named(bk, 'محلول هيدروكسيد الصّوديوم'); bk.position.set(-.55, Y0, 0); g.add(bk);
+  const bk = makeBeaker({ r: .5, h: 1.05 }); named(bk, 'محلول هيدروكسيد الصّوديوم'); bk.position.set(-.55, Y0, 0); addMeniscus(bk); g.add(bk);
   const lb = new THREE.Mesh(new THREE.PlaneGeometry(.34, .17), new THREE.MeshStandardMaterial({ map: labelTex(['NaOH']), roughness: .8, transparent: true })); lb.position.set(-.55 - .2, Y0 + .2, .45); lb.rotation.y = -.4; g.add(lb);
-  const wbk = makeBeaker({ r: .4, h: .95 }); named(wbk, 'ماء مقطّر'); wbk.position.set(1.05, Y0, -.1); g.add(wbk);
+  const wbk = makeBeaker({ r: .4, h: .95 }); named(wbk, 'ماء مقطّر'); wbk.position.set(1.05, Y0, -.1); addMeniscus(wbk); g.add(wbk);
   const wl = new THREE.Mesh(new THREE.PlaneGeometry(.4, .17), new THREE.MeshStandardMaterial({ map: labelTex(['ماء مقطّر']), roughness: .8, transparent: true })); wl.position.set(1.05, Y0 + .18, .3); g.add(wl);
   volumeMarks(g, bk, -.55, 0, [[100, '100 mL'], [200, '200 mL'], [300, '300 mL'], [400, '400 mL'], [500, '500 mL']]);
   const NMAX = 400;
   const dots = named(new THREE.InstancedMesh(new THREE.SphereGeometry(.02, 8, 6), mat(0x34495e, { roughness: .5 }), NMAX), 'دقائق المادّة المذابة'); dots.frustumCulled = false; bk.add(dots);
   const D = Array.from({ length: NMAX }, () => ({ p: V((Math.random() - .5) * .6, Math.random() * .3, (Math.random() - .5) * .6), v: V().randomDirection().multiplyScalar(.05) }));
   const stream = makeStream(LIQ.water, .02); g.add(stream);
-  const board = makeTag({ w: 900, h: 300, height: .78, size: 46 }); board.position.set(.15, 2.05, -.3); g.add(board);
+  const board = makeTag({ w: 900, h: 300, height: .5, size: 46 }); board.position.set(.2, 1.75, -.5); g.add(board);
   let poured = 0, wv = st.added ? 0 : st.Vw;    // mL already poured, water left in the water beaker
   if (st.added) poured = st.Vw;
   const M4 = new THREE.Matrix4(), W = V(), L = V();
