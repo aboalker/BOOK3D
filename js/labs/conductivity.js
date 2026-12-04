@@ -1,4 +1,4 @@
-import { THREE, V, mat, named, cable, makeBeaker, makeConductivityRig, LIQ, textSprite } from '../chem.js';
+import { THREE, V, mat, named, cable, makeBeaker, makeConductivityRig, LIQ, textSprite, liquidMat } from '../chem.js';
 import { shadows, easeIO } from '../core.js';
 import { makeTag, camTween } from './energy.js';
 
@@ -64,7 +64,19 @@ const CAP = {
 };
 
 function applyVariant(L, st) { const v = st.variant && L.variants?.[st.variant]; if (v) Object.assign(st, structuredClone(v.state)); delete st.variant; }
-function setCaption(t) { try { const el = globalThis.document?.getElementById?.('capText'); if (el) el.textContent = t; } catch (_) { /* no DOM */ } }
+
+/** Small folded paper card standing on the table (tent card), text drawn with makeTag (supports `_n` subscripts).
+ *  Depth-tested, so it never covers the glassware. card.set(lines) redraws. Origin at the table, centred. */
+function makeCard(lines, { w = 320, h = 110, height = .1, size = 48 } = {}) {
+  const tag = makeTag({ w, h, height: 1, size, bg: 'rgba(250,249,244,1)' }); tag.set(lines);
+  const H = height, W = height * w / h, a = .36, g = new THREE.Group();
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tag.material.map, roughness: .85, alphaTest: .4 }));
+  front.rotation.x = -a; front.position.set(0, H * Math.cos(a) / 2 + .003, H * Math.sin(a) / 2);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W * .94, H * .94), mat(0xe9e5da, { roughness: .9, side: THREE.DoubleSide }));
+  back.rotation.x = a; back.position.set(0, H * Math.cos(a) / 2, -H * Math.sin(a) / 2);
+  g.add(front, back); g.set = l => tag.set(l); g.userData.tag = tag;
+  return g;
+}
 
 /** White + or − glyph on a transparent sprite (drawn with rectangles, no font needed). */
 function signMat(sign) {
@@ -223,7 +235,7 @@ const LAB = {
     if (!SETS[st.set]) st.set = 'acid';
     const plusM = signMat(1), minusM = signMat(-1);
     const cam = camTween(ctx);
-    let root = null, cells = [], reagents = [], sel = 0, pour = null, seen = new Set(), setKey = null;
+    let root = null, cells = [], reagents = [], sel = 0, pour = null, seen = new Set(), setKey = null, stream = null;
 
     const clear = () => {
       if (!root) return;
@@ -233,33 +245,36 @@ const LAB = {
     const mount = (moveCam) => {
       clear();
       root = new THREE.Group(); g.add(root);
-      const S = SETS[st.set]; setKey = st.set; cells = []; reagents = []; sel = 0; pour = null; seen = new Set();
+      const S = SETS[st.set]; setKey = st.set; cells = []; reagents = []; sel = 0; pour = null; seen = new Set(); stream = null;
       if (!S.pair) {
         const c = makeCell(S, plusM, minusM); root.add(c.g); cells.push(c);
         if (st.sol && (st.sol === S.first || st.sol === S.second)) { c.setSolution(st.sol); c.level = LEVEL; } else { st.sol = null; c.setSolution(null); }
         // the two solutions on the bench, first on the right as the book reads
         [S.first, S.second].forEach((key, i) => {
           const b = makeBeaker({ r: .2, h: .5 }); named(b, SOL[key].name); b.setLevel(.72); b.setColor(LIQ.water);
-          const home = V(i === 0 ? .95 : -.95, 0, 1.15); b.position.copy(home); root.add(b);
+          const home = V(i === 0 ? .75 : -.75, 0, 1.55); b.position.copy(home); b.rotation.y = Math.PI / 2; root.add(b);   // spout toward the vessel
           b.traverse(o => { o.userData.pick = key; });
-          const t = makeTag({ w: 320, h: 96, height: .2, size: 46 }); t.set(SOL[key].tag); t.position.set(0, .72, 0); b.add(t);
+          const card = makeCard(SOL[key].tag, { height: .085 }); named(card, SOL[key].name); card.position.set(home.x, 0, home.z + .34); root.add(card);
+          card.traverse(o => { o.userData.pick = key; });
           reagents.push({ key, b, home, side: i === 0 ? 1 : -1 });
         });
-        const plate = makeTag({ w: 512, h: 96, height: .2, size: 44 }); plate.position.set(0, .06, .62); root.add(plate); c.plate = plate;
+        const plate = makeCard('', { w: 400, h: 110, height: .085 }); plate.position.set(0, 0, .74); root.add(plate); c.plate = plate;
+        // the stream of liquid while pouring
+        stream = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, 1, 10), liquidMat(LIQ.water)); stream.visible = false; root.add(stream);
       } else {
         [S.first, S.second].forEach((key, i) => {
           const c = makeCell(S, plusM, minusM); c.g.position.x = i === 0 ? 1.7 : -1.7; root.add(c.g);
           c.setSolution(key); c.level = LEVEL;
           c.g.traverse(o => { if (!o.userData.toggle) o.userData.cellIx = i; });
-          const plate = makeTag({ w: 512, h: 96, height: .2, size: 44 }); plate.set(SOL[key].tag); plate.position.set(0, .06, .62); c.g.add(plate); c.plate = plate;
+          const plate = makeCard(SOL[key].tag, { w: SOL[key].tag.length > 12 ? 620 : 320, h: 110, height: .085, size: 44 }); named(plate, SOL[key].name); plate.position.set(0, 0, .74); c.g.add(plate); c.plate = plate;
           cells.push(c);
         });
       }
       shadows(root);
       root.traverse(o => { if (o.isInstancedMesh) { o.castShadow = false; o.receiveShadow = false; } });
-      if (moveCam) { const v = view(); cam.go(v.cam, v.target); setCaption(CAP[st.set]); }
+      if (moveCam) { const v = view(); cam.go(v.cam, v.target); ctx.setCaption?.(CAP[st.set]); }
     };
-    const view = () => (SETS[st.set].pair ? { cam: [0, 2.7, 6.6], target: [0, .55, 0] } : { cam: [.35, 2.05, 3.9], target: [0, .55, .2] });
+    const view = () => (SETS[st.set].pair ? { cam: [-1.0, 4.2, 8.3], target: [-1.3, .35, .3] } : { cam: [-.5, 2.5, 4.95], target: [-.8, .3, .75] });
 
     const put = key => {
       if (SETS[st.set].pair || pour) return;
@@ -311,14 +326,20 @@ const LAB = {
         // pouring: the bench beaker rises over the vessel and tilts; the old solution drains first
         if (pour) {
           const p = pour, c = cells[0]; p.t += dt;
-          const T1 = .7, T2 = 1.7, T3 = 2.4;
-          const lift = V(p.r.side * .62, 1.08, .12);
-          if (p.t < T1) { const e = easeIO(p.t / T1); p.r.b.position.lerpVectors(p.r.home, lift, e); p.r.b.rotation.z = p.r.side * 1.05 * e; c.level = p.from * (1 - e); }
+          const T1 = .75, T2 = 1.85, T3 = 2.55, b = p.r.b;
+          const lift = V(p.r.side * .1, 1.13, .84), TILT = -1.12;
+          if (p.t < T1) { const e = easeIO(p.t / T1); b.position.lerpVectors(p.r.home, lift, e); b.position.y += Math.sin(e * Math.PI) * .15; b.rotation.x = TILT * Math.max(0, e - .4) / .6; c.level = p.from * (1 - e); }
           else if (p.t < T2) {
             if (!p.swapped) { p.swapped = true; c.setSolution(p.r.key); st.sol = p.r.key; }
-            const e = (p.t - T1) / (T2 - T1); p.r.b.position.copy(lift); p.r.b.rotation.z = p.r.side * (1.05 + .35 * Math.sin(e * Math.PI)); c.level = LEVEL * easeIO(e); p.r.b.setLevel(.72 - .3 * e);
-          } else if (p.t < T3) { const e = easeIO((p.t - T2) / (T3 - T2)); p.r.b.position.lerpVectors(lift, p.r.home, e); p.r.b.rotation.z = p.r.side * 1.05 * (1 - e); c.level = LEVEL; }
-          else { p.r.b.position.copy(p.r.home); p.r.b.rotation.z = 0; p.r.b.setLevel(.72); c.level = LEVEL; pour = null; }
+            const e = (p.t - T1) / (T2 - T1); b.position.copy(lift); b.rotation.x = TILT - .22 * Math.sin(e * Math.PI); c.level = LEVEL * easeIO(e); b.setLevel(.72 - .3 * e);
+          } else if (p.t < T3) { const e = easeIO((p.t - T2) / (T3 - T2)); b.position.lerpVectors(lift, p.r.home, e); b.position.y += Math.sin(e * Math.PI) * .15; b.rotation.x = TILT * (1 - e); c.level = LEVEL; b.setLevel(.42 + .3 * e); }
+          if (p.t >= T3) { b.position.copy(p.r.home); b.rotation.x = 0; b.setLevel(.72); c.level = LEVEL; pour = null; }   // back on the table, refilled for the next time
+          // liquid stream from the spout down to the vessel while pouring
+          if (stream) {
+            const on = pour && p.t > T1 + .05 && p.t < T2 - .05;
+            stream.visible = !!on;
+            if (on) { b.updateMatrixWorld(); const sp = b.localToWorld(V(b.radius + .02, b.height - .02, 0)); root.worldToLocal(sp); const y1 = .02 + c.level * .92; const L = Math.max(.01, sp.y - y1); stream.scale.y = L; stream.position.set(sp.x, y1 + L / 2, sp.z); }
+          }
         }
         cells.forEach(c => { c.update(dt, !!st.on, time, ctx.camera); if (c.obs > 1.2 && c.sol) seen.add(c.sol); });
         if (cells[0]?.plate && !SETS[st.set].pair) cells[0].plate.set(cells[0].sol ? SOL[cells[0].sol].tag : '');

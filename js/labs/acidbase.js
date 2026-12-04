@@ -37,7 +37,19 @@ const CAP = {
 };
 
 function applyVariant(L, st) { const v = st.variant && L.variants?.[st.variant]; if (v) Object.assign(st, structuredClone(v.state)); delete st.variant; }
-function setCaption(t) { try { const el = globalThis.document?.getElementById?.('capText'); if (el) el.textContent = t; } catch (_) { /* no DOM */ } }
+
+/** Small folded paper card standing on the table (tent card), text drawn with makeTag (supports `_n` subscripts).
+ *  Depth-tested, so it never covers the glassware. card.set(lines) redraws. Origin at the table, centred. */
+function makeCard(lines, { w = 320, h = 110, height = .1, size = 48 } = {}) {
+  const tag = makeTag({ w, h, height: 1, size, bg: 'rgba(250,249,244,1)' }); tag.set(lines);
+  const H = height, W = height * w / h, a = .36, g = new THREE.Group();
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tag.material.map, roughness: .85, alphaTest: .4 }));
+  front.rotation.x = -a; front.position.set(0, H * Math.cos(a) / 2 + .003, H * Math.sin(a) / 2);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W * .94, H * .94), mat(0xe9e5da, { roughness: .9, side: THREE.DoubleSide }));
+  back.rotation.x = a; back.position.set(0, H * Math.cos(a) / 2, -H * Math.sin(a) / 2);
+  g.add(front, back); g.set = l => tag.set(l); g.userData.tag = tag;
+  return g;
+}
 const hex = c => '#' + c.getHexString();
 
 /** Litmus paper strip held by a small wooden clip. Origin at the clip; the paper hangs down (-y). */
@@ -129,7 +141,8 @@ const LAB = {
       if (!root) return; g.remove(root);
       root.traverse(o => { o.geometry?.dispose?.(); if (o.material) [].concat(o.material).forEach(m => { m.map?.dispose?.(); m.dispose(); }); });
     };
-    const view = k => ({ acid: { cam: [.2, 1.55, 2.75], target: [0, .55, 0] }, base: { cam: [.2, 1.55, 2.75], target: [0, .55, 0] }, home: { cam: [.15, 1.5, 2.5], target: [0, .6, .1] }, neut: { cam: [.3, 2.1, 3.9], target: [0, .75, 0] } })[k];
+    // framing: target shifted left because the side panel covers the left ~27% of the canvas on laptops
+    const view = k => ({ acid: { cam: [-.25, 1.5, 3.0], target: [-.45, .5, .2] }, base: { cam: [-.25, 1.5, 3.0], target: [-.45, .5, .2] }, home: { cam: [-.2, 1.75, 3.2], target: [-.4, .6, .2] }, neut: { cam: [-.3, 2.45, 5.0], target: [-.65, .8, .2] } })[k];
 
     /* ----- acid / base: two beakers, one strip each ----- */
     function buildDip(kind) {
@@ -139,7 +152,8 @@ const LAB = {
         const b = makeBeaker({ r: .27, h: .6 }); named(b, `بيشر فيه 5 mL من ${s.name}`); b.position.x = x; b.setLevel(.55); b.setColor(LIQ.water); root.add(b);
         named(b.liquid, s.name);
         b.traverse(o => { o.userData.tapIx = i; });
-        const tag = makeTag({ w: 400, h: 150, height: .26, size: 46 }); tag.set([s.name, s.tag]); tag.position.set(x, 1.38, 0); root.add(tag);
+        const card = makeCard([s.name, s.tag], { w: 440, h: 170, height: .13, size: 50 }); named(card, s.name); card.position.set(x, 0, .5); root.add(card);
+        card.traverse(o => { o.userData.tapIx = i; });
         const strip = makeStrip(); strip.g.position.set(x, 1.1, 0); root.add(strip.g);
         strip.g.traverse(o => { o.userData.tapIx = i; });
         out.cups.push({ b, strip, x });
@@ -159,7 +173,7 @@ const LAB = {
         const t = makeTestTube(); named(t, `${h.tube}: ماء مقطّر`); t.position.set(x, .05, 0); t.setLevel(.5); t.setColor(LIQ.water); root.add(t);
         named(t.liquid, 'ماء مقطّر');
         t.traverse(o => { o.userData.tapIx = i; });
-        const tag = makeTag({ w: 360, h: 150, height: .22, size: 44 }); tag.set([h.tube, 'ماء مقطّر']); tag.position.set(x, 1.55, 0); root.add(tag);
+        const tag = makeCard([h.tube, 'ماء مقطّر'], { w: 380, h: 170, height: .115, size: 48 }); named(tag, h.tube); tag.position.set(x, 0, .3); root.add(tag);
         const strip = makeStrip(.58, .035); strip.g.position.set(x, 1.3, 0); root.add(strip.g);
         // the product on the bench in front of its tube
         let prop;
@@ -168,11 +182,11 @@ const LAB = {
           const body = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .2, 6, 14), mat(0xf2f2ef, { roughness: .5 })); body.rotation.z = Math.PI / 2; body.scale.set(1, 1, .6); prop.add(body);
           const band = new THREE.Mesh(new THREE.CylinderGeometry(.047, .047, .06, 16), mat(0x2f6fb5, { roughness: .5 })); band.rotation.z = Math.PI / 2; band.position.x = .03; band.scale.set(1, 1, .62); prop.add(band);
           const cap = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .05, 14), mat(0xd8352a, { roughness: .5 })); cap.rotation.z = Math.PI / 2; cap.position.x = -.16; prop.add(cap);
-          prop.position.set(x, .045, .5);
+          prop.position.set(x, .045, .62);
         } else if (i === 1) {
-          prop = named(new THREE.Mesh(new RoundedBoxGeometry(.2, .07, .12, 3, .03), mat(0xd9e6c8, { roughness: .6 })), h.prop); prop.position.set(x, .035, .5);
+          prop = named(new THREE.Mesh(new RoundedBoxGeometry(.2, .07, .12, 3, .03), mat(0xd9e6c8, { roughness: .6 })), h.prop); prop.position.set(x, .035, .62);
         } else {
-          prop = named(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .02, 24), mat(0xf6f6f2, { roughness: .7 })), h.prop); prop.position.set(x, .01, .5);
+          prop = named(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .02, 24), mat(0xf6f6f2, { roughness: .7 })), h.prop); prop.position.set(x, .01, .62);
         }
         root.add(prop); prop.traverse(o => { o.userData.tapIx = i; });
         const blob = new THREE.Mesh(new THREE.SphereGeometry(i === 2 ? .045 : .03, 12, 8), mat(i === 1 ? 0xd9e6c8 : 0xf4f4f0, { roughness: .6 })); blob.visible = false; root.add(blob);
@@ -192,7 +206,7 @@ const LAB = {
         const b = makeBeaker({ r: .3, h: .62 }); named(b, d.n); b.position.x = d.x; b.setLevel(.55 * d.mL / 10); b.setColor(LIQ.water); root.add(b);
         named(b.liquid, `${d.mL} mL من ${d.name}`);
         b.traverse(o => { o.userData.tapIx = i; });
-        const tag = makeTag({ w: 300, h: 150, height: .26, size: 46 }); tag.set([d.n, d.f]); tag.position.set(d.x, i === 2 ? 2.15 : 1.05, 0); root.add(tag);
+        const tag = makeCard([d.n, d.f], { w: 320, h: 170, height: .13, size: 50 }); named(tag, d.n); tag.position.set(d.x, 0, .5); root.add(tag);
         const plume = new THREE.Mesh(new THREE.SphereGeometry(.1, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .4, transparent: true, opacity: 0, depthWrite: false })); plume.position.set(d.x, .2, 0); plume.visible = false; root.add(plume);
         out.cups.push({ b, tag, d, lit: false, mix: 0, col: WATER.clone(), plume, pt: -1 });
       });
@@ -235,7 +249,7 @@ const LAB = {
       clear(); root = new THREE.Group(); g.add(root); sceneKey = st.scene;
       S = st.scene === 'home' ? buildHome() : st.scene === 'neut' ? buildNeut() : buildDip(st.scene);
       shadows(root);
-      if (moveCam) { const v = view(st.scene); cam.go(v.cam, v.target); setCaption(CAP[st.scene]); }
+      if (moveCam) { const v = view(st.scene); cam.go(v.cam, v.target); ctx.setCaption?.(CAP[st.scene]); }
     };
     mount(false);
 
