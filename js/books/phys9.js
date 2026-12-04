@@ -96,6 +96,8 @@ export const PAGE_LAB = {
   118: ['conductivity', 'acid', 'قوّة الحمض'], 119: ['acidbase', 'acid', 'كشف الحموض'],
   126: ['conductivity', 'base', 'قوّة الأساس'], 127: ['acidbase', 'base', 'كشف الأسس'], 128: ['acidbase', 'home', 'النشاط'],
   109: ['solution', 'mix', 'ذوبان المواد'], 110: ['solution', 'prep', 'تحضير محلول'], 111: ['solution', 'app', 'تطبيق محلول'], 112: ['solution', 'dilute', 'تمديد المحلول'], 113: ['solution', 'dilute'],
+  133: ['reactions', 'cao', 'أكسيد الكالسيوم'], 134: ['reactions', 'nh3', 'دخان أبيض'], 135: ['reactions', 'water', 'تحليل الماء'], 136: ['reactions', 'caco3', 'تسخين الكلس'],
+  137: ['reactions', 'nail'], 138: ['reactions', 'nail', 'مسمار الحديد'], 139: ['reactions', 'series', 'سلسلة النشاط'], 140: ['reactions', 'agcl', 'راسب أبيض'], 141: ['reactions', 'cuoh', 'راسب أزرق'],
   147: ['salts', 'neut', 'تفاعل التعديل'], 148: ['salts', 'neut'], 150: ['salts', 'colors', 'ألوان الأملاح'], 151: ['salts', 'dissolve', 'ذوبان الملح'], 152: ['salts', 'dissolve', 'تأيّن الملح'], 153: ['salts', 'precip', 'راسب أبيض'],
   154: ['conductivity', 'salt', 'ناقليّة الأملاح'],
   // Unit 5
