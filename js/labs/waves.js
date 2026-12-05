@@ -124,7 +124,7 @@ const LAB = {
   ],
   sw: [{ k: 'run', on: 'أوقف اهتزاز المنبع', off: 'أجعل المنبع يهتزّ', flip: true }, { k: 'slow', l: 'حركة بطيئة' }],
   act: [
-    { l: 'حبل مرن', fn: 'rope' }, { l: 'سطح الماء', fn: 'water' }, { l: 'نابض خفيف', fn: 'spring' }, { l: 'مسطرة ووتر مشدود', fn: 'string' },
+    { l: 'حبل مرن', fn: 'rope', kind: 'nav', on: st => st.scene === 'rope' }, { l: 'سطح الماء', fn: 'water', kind: 'nav', on: st => st.scene === 'water' }, { l: 'نابض خفيف', fn: 'spring', kind: 'nav', on: st => st.scene === 'spring' }, { l: 'مسطرة ووتر مشدود', fn: 'string', kind: 'nav', on: st => st.scene === 'string' },
     { l: 'أتقدّم ربع دور', fn: 'quarter', show: st => st.scene === 'string' }, { l: 'من البداية', fn: 'restart' },
   ],
   goal: null,
@@ -283,7 +283,6 @@ const LAB = {
       paintUI();
     };
     const paintUI = () => sideUI($$ => {
-      ['rope', 'water', 'spring', 'string'].forEach(k => $$(`#side .sw button[data-a="${k}"]`).forEach(b => { const on = k === st.scene; b.style.background = on ? 'var(--z-sand)' : ''; b.style.color = on ? 'var(--z-green-deep)' : ''; b.style.fontWeight = on ? '600' : ''; }));
       $$('#side .sw button[data-a="quarter"]').forEach(b => { b.style.display = st.scene === 'string' ? '' : 'none'; });
     });
 

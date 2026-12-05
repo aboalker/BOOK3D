@@ -28,7 +28,8 @@ After any change: `npm run check` (and `npm run catalog` if you added/renamed co
 | Change a brand colour everywhere | `css/book.css` | `:root` tokens `--z-green`, `--z-sand`, `--z-paper`... |
 | Toolbar, index, page number box | `css/book.css` + `index.html` | `#bar` |
 | Hints drawer look, feedback colours | `css/book.css` | `#hints`, `.verdict` |
-| Lab side panel, sliders, buttons | `css/book.css` | `#side`, `.ctl`, `.sw`, `.power` |
+| Lab side panel, sliders, buttons | `css/book.css` | `#side`, `.ctl`, `.sw`, `.power`, `.sw.steps`, `.sw.nav`, `.sw.toggles`, `.sw.resets` |
+| How lab buttons are grouped (experiments / steps / switches / reset), the filled "next step" | `js/app.js` | `controlGroups`, `paintNext`; per lab: `kind`, `on`, `next()` (contract in `js/labs/README.md`) |
 | Flags above/on the pages | `css/book.css` | `.tab.lab`, `.tab.hint`, `#pageActs` |
 | Phone layout | `css/book.css` | `@media (max-width:760px), (max-height:520px)` |
 | 3D book cover, page edges, ribbon, desk, lights | `js/book3d.js` | `cover`, `edge`, `ribbon`, `desk` |

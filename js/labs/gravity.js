@@ -5,7 +5,7 @@ import { THREE, RoundedBoxGeometry, V, mat, wrapPi, easeIO, named, shadows, text
  * scene 'plate'  (p53 «أجرّب وأستنتج»): an irregular wooden plate with holes on its edge hangs on a nail of a vertical
  *   metal stand. It swings about the nail as a real damped physical pendulum (time based) and settles with C under the nail.
  *   The plumb line hangs from the same point; «أرسم الخطّ» draws the vertical on the plate. Two lines meet at C; a third
- *   passes through C; the plate drilled at C and hung there stays in any position; it balances on a pointed support at C.
+ *   passes through C; the plate drilled at C and hung there stays in any position (book steps 1-6, one button each).
  * scene 'shapes' (p54 «نشاط» 1 and 2): homogeneous symmetric bodies; centre of symmetry, centre of gravity, hanging on an
  *   axis through C (neutral: stays where it stops). Set 2: ruler, cylinder, ring (C outside the material), ball.
  * Plate coordinates: body frame with the centre of gravity at the origin, 1 scene unit = 10 cm.
@@ -14,7 +14,7 @@ const G = 10, UNIT = .1, DEG = 180 / Math.PI;
 let S = null;   // live state of the last build (drives the per-scene getters below)
 
 const VARIANTS = {
-  plate: { state: { scene: 'plate', plumb: false }, caption: 'انقر على الثقب A لتعلّق قطعة الخشب بالمسمار، وانتظر حتى تستقرّ، ثم علّق خيط المطمار واضغط «أرسم الخطّ».' },
+  plate: { state: { scene: 'plate', plumb: false }, caption: 'أتّبع خطوات العمل بالترتيب: الخطوة المظلّلة هي التالية. يمكنني أيضاً النقر على ثقب لأعلّق القطعة منه، وسحبها لأزيحها.' },
   shapes: { state: { scene: 'shapes', set: 1 }, caption: 'ألاحظ أشكال الأجسام المتجانسة والمتناظرة، ثم أتّبع الخطوات بالترتيب. انقر على جسم معلّق ليدور حول محوره.' },
   bodies: { state: { scene: 'shapes', set: 2 }, caption: 'أين يقع مركز ثقل كلّ من الأجسام الآتية؟ انقر على جسم لتختاره.' },
 };
@@ -24,12 +24,15 @@ const TXT = {
     title: 'مركز ثقل الجسم الصلب',
     lead: 'أعلّق قطعة الخشب من أحد ثقوبها بمحور أفقيّ ثابت فتتأرجح ثم تستقرّ، وأرسم على سطحها خطاً مستقيماً منطبقاً على خيط المطمار، ثم أكرّر ذلك من ثقب آخر. نقطة تلاقي المستقيمات تسمّى مركز ثقل الجسم الصلب.',
     caption: VARIANTS.plate.caption,
-    sw: [{ k: 'plumb', l: 'أعلّق خيط المطمار' }],
+    // the book's «خطوات العمل» 1-6, in its words (step 7 «أقترح اسماً...» is answered by the readout note)
+    sw: [],
     act: [
-      { l: 'أرسم الخطّ', fn: 'drawLine' },
-      { l: 'أزيح قطعة الخشب وأتركها', fn: 'nudge' },
-      { l: 'أثقب القطعة في C وأعلّقها منها', fn: 'hangC' },
-      { l: 'أسند القطعة من C', fn: 'support' },
+      { l: '1. أعلّق قطعة الخشب من أحد الثقوب بمحور أفقيّ ثابت', fn: 'hangNext' },
+      { l: '2. أعلّق خيط المطمار بنقطة التعليق ذاتها', fn: 'plumbOn' },
+      { l: '3. أرسم على سطح قطعة الخشب خطاً مستقيماً منطبقاً على خيط المطمار', fn: 'drawLine' },
+      { l: '4. أزيح قطعة الخشب وأتركها', fn: 'nudge' },
+      { l: '5. أكرّر الخطوات السابقة بتغيير ثقب تعليق قطعة الخشب', fn: 'hangOther' },
+      { l: '6. أثقب قطعة الخشب في نقطة تلاقي المستقيمات، وأعلّقها من تلك النقطة', fn: 'hangC' },
       { l: 'أعيد التجربة', fn: 'restart' },
     ],
   },
@@ -147,14 +150,6 @@ function buildPlate(g, st, ctx) {
   const bob = named(new THREE.Mesh(new THREE.ConeGeometry(.12, .3, 24), mat(0xb08a3e, { metalness: .9, roughness: .3 })), 'ثقل خيط المطمار'); bob.rotation.x = Math.PI; bob.position.y = -PL - .12; plumb.add(bob);
   const bobCap = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .06, 24), bob.material); bobCap.position.y = -PL + .06; named(bobCap, 'ثقل خيط المطمار'); plumb.add(bobCap);
 
-  /* ---- pointed support for «أسند القطعة من C» ---- */
-  const SUP = V(3.7, 2.3, 1.3);
-  const supM = mat(0x3d4248, { metalness: .5, roughness: .4 });
-  const SUPN = 'مسند رأسه مدبّب';
-  const sb = named(new THREE.Mesh(new THREE.CylinderGeometry(.45, .5, .14, 32), supM), SUPN); sb.position.set(SUP.x, .07, SUP.z); g.add(sb);
-  const sr = named(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, SUP.y - .3, 14), steel), SUPN); sr.position.set(SUP.x, (SUP.y - .3) / 2 + .14, SUP.z); g.add(sr);
-  const st2 = named(new THREE.Mesh(new THREE.ConeGeometry(.05, .2, 14), steel), SUPN); st2.position.set(SUP.x, SUP.y - .1, SUP.z); g.add(st2);
-
   /* ---- the plate («قطعة خشب مستوية غير منتظمة الشكل مثقّبة بعدّة ثقوب على محيطها») ---- */
   const plate = new THREE.Group(); g.add(plate);
   const woodM = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: .7, color: 0xffffff });
@@ -180,8 +175,10 @@ function buildPlate(g, st, ctx) {
     }
   };
   for (const [k, h] of Object.entries(holes)) addHole(k, h);
-  const lineM = mat(0x4b3d96, { roughness: .8 });
-  const lineGeo = new THREE.BoxGeometry(1, .028, .006);
+  // the drawn lines sit on the front face. That face is at T/2 + bevel (.015), so ZL must clear it, or the wood hides them
+  const ZL = T / 2 + .026;
+  const lineM = mat(0x4f4fc8, { roughness: .7 });   // the book's blue-violet line
+  const lineGeo = new THREE.BoxGeometry(1, .05, .008);
   const linesG = new THREE.Group(); plate.add(linesG);
   const cMark = new THREE.Group(); cMark.visible = false; plate.add(cMark);
   const cDot = named(new THREE.Mesh(new THREE.SphereGeometry(.055, 18, 14), mat(0x22264f, { roughness: .4 })), 'مركز الثقل C'); cMark.add(cDot);
@@ -189,11 +186,12 @@ function buildPlate(g, st, ctx) {
 
   /* ---- state ---- */
   const TABLE = { pos: V(-3.4, T / 2 + .016, 1.5), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, .35)) };
-  let mode = 'table', hole = null, th = 0, w = 0, tw = null, wob = 0, msg = null, lastTh = 0;
+  let mode = 'table', hole = null, th = 0, w = 0, tw = null, msg = null, lastTh = 0, nudged = false;
+  st.plumb = false;
   const lines = []; let cPt = null, third = null;
   const hp = () => hole === 'C' ? drilledC : holes[hole];
   const th0 = h => -Math.PI / 2 - Math.atan2(-h.y, -h.x);
-  const qz = new THREE.Quaternion(), zAx = V(0, 0, 1), tmp = V(), tmp2 = V();
+  const qz = new THREE.Quaternion(), zAx = V(0, 0, 1), tmp = V();
   const hangPose = (h, a) => { qz.setFromAxisAngle(zAx, a); tmp.set(h.x, h.y, 0).applyQuaternion(qz); return { pos: V(PIN.x - tmp.x, PIN.y - tmp.y, ZP), q: qz.clone() }; };
   const setPose = p => { plate.position.copy(p.pos); plate.quaternion.copy(p.q); };
   setPose(TABLE);
@@ -205,8 +203,12 @@ function buildPlate(g, st, ctx) {
     if (mode === 'tween' || (mode === 'hang' && hole === k)) return;
     const h = k === 'C' ? drilledC : holes[k];
     const a = mode === 'hang' ? th : th0(h) + .75; msg = null;
+    st.plumb = false; nudged = false;   // a new hanging point: the book repeats steps 1-4 (hang, plumb line, line, nudge)
     goTo(hangPose(h, a), () => { mode = 'hang'; hole = k; th = a; w = 0; });
   }
+  /** the first edge hole without a line that is not the current one (A, B, then D), else the one after the current */
+  const ORDER = Object.keys(HOLE_AT);
+  const nextHole = () => ORDER.find(k => k !== hole && !lines.some(l => l.key === k)) || ORDER[(ORDER.indexOf(hole) + 1) % ORDER.length];
 
   /* drag the hanging plate about the nail */
   const plane = new THREE.Plane(zAx.clone(), -ZP), hitP = V(); let grab = 0;
@@ -224,7 +226,7 @@ function buildPlate(g, st, ctx) {
   shadows(g);
 
   const sim = {
-    floor: 0, cam: [5.2, 5.6, 10.4], target: [0, 2.9, 0],
+    floor: 0, cam: [4.6, 6.4, 11.2], target: [0, 3.3, 0],
     onTap(hit) { let o = hit.object; while (o && o.userData.hole === undefined && o !== g) o = o.parent; if (o?.userData.hole === undefined) return false; hangFrom(o.userData.hole); return true; },
     drawLine() {
       if (mode !== 'hang') return say('علّق قطعة الخشب أولاً من أحد ثقوبها.');
@@ -235,33 +237,52 @@ function buildPlate(g, st, ctx) {
       const h = hp(), dx = -Math.sin(th), dy = -Math.cos(th);   // the world vertical, written in the plate's frame
       const segs = chords(P, h.x, h.y, dx, dy), L = { key: hole, p: h.clone(), dx, dy, meshes: [], k: 0 };
       segs.forEach(([t0, t1]) => { const m = named(new THREE.Mesh(lineGeo, lineM), 'خطّ مستقيم منطبق على خيط المطمار'); m.rotation.z = Math.atan2(dy, dx); m.userData.seg = [t0, t1]; linesG.add(m); L.meshes.push(m); });
-      lines.push(L); msg = null;
+      // the book labels the far end of each line with the hole's letter and index 1 (A₁, B₁)
+      const tEnd = Math.max(...segs.map(s => s[1]));
+      L.end = badge(`${hole}₁`, '#4f4fc8'); L.end.scale.setScalar(.27); L.end.visible = false;
+      L.end.position.set(h.x + (tEnd + .28) * dx, h.y + (tEnd + .28) * dy, ZL + .02); named(L.end, `النقطة ${hole}₁`); linesG.add(L.end);
+      lines.push(L); msg = null; nudged = false;
       if (lines.length === 2) {
         const [a, b] = lines, den = cross(a.dx, a.dy, b.dx, b.dy);
         const t = cross(b.p.x - a.p.x, b.p.y - a.p.y, b.dx, b.dy) / den;
         cPt = V(a.p.x + t * a.dx, a.p.y + t * a.dy, 0);
-        cMark.position.set(cPt.x, cPt.y, T / 2 + .02); cMark.userData.k = 0;
+        cMark.position.set(cPt.x, cPt.y, ZL + .01); cMark.userData.k = 0;
       }
       if (lines.length === 3) third = Math.abs(cross(cPt.x - h.x, cPt.y - h.y, dx, dy)) < .06;
     },
     nudge() {
       if (mode !== 'hang') return say('علّق قطعة الخشب أولاً من أحد ثقوبها.');
-      th += .5; w = 0;
+      th += .5; w = 0; nudged = true;
+    },
+    hangNext() { hangFrom(nextHole()); },
+    hangOther() {
+      if (!lines.length) return say('ارسم المستقيم الأول قبل أن تغيّر ثقب التعليق.');
+      hangFrom(nextHole());
+    },
+    plumbOn() {
+      if (mode !== 'hang' || hole === 'C') return say('علّق قطعة الخشب أولاً من أحد ثقوبها.');
+      st.plumb = true;
+    },
+    /** the book step the student should do now (filled button in the panel) */
+    next() {
+      if (mode === 'tween') return null;
+      if (mode === 'table') return 'hangNext';
+      if (hole === 'C') return 'nudge';
+      if (!atRest() && !lines.some(l => l.key === hole)) return null;   // wait while it swings
+      if (!st.plumb) return 'plumbOn';
+      if (!lines.some(l => l.key === hole)) return 'drawLine';
+      if (!nudged) return 'nudge';
+      if (lines.length < 2) return 'hangOther';
+      return 'hangC';
     },
     hangC() {
       if (!cPt) return say('حدّد النقطة C أولاً: ارسم مستقيمين من ثقبين مختلفين.');
       if (!drilledC) { drilledC = cPt.clone(); plateMesh.geometry.dispose(); plateMesh.geometry = plateGeo(); addHole('C', drilledC); }
       hangFrom('C');
     },
-    support() {
-      if (!cPt) return say('حدّد النقطة C أولاً: ارسم مستقيمين من ثقبين مختلفين.');
-      if (mode === 'tween') return;
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, .2));
-      tmp2.set(cPt.x, cPt.y, -T / 2 - .016).applyQuaternion(q);
-      goTo({ pos: V(SUP.x - tmp2.x, SUP.y - tmp2.y, SUP.z - tmp2.z), q }, () => { mode = 'support'; hole = null; wob = 0; plate.userData.wob = 0; });
-    },
     restart() {
-      lines.forEach(l => l.meshes.forEach(m => linesG.remove(m))); lines.length = 0; cPt = null; third = null; cMark.visible = false;
+      lines.forEach(l => { l.meshes.forEach(m => linesG.remove(m)); linesG.remove(l.end); }); lines.length = 0; cPt = null; third = null; cMark.visible = false;
+      st.plumb = false; nudged = false;
       if (drilledC) { drilledC = null; plateMesh.geometry.dispose(); plateMesh.geometry = plateGeo(); const i = holeHits.findIndex(h => h.userData.hole === 'C'); if (i >= 0) { const hh = holeHits[i]; holeHits.splice(i, 1); plate.children.filter(o => o.userData.name === 'ثقب في مركز الثقل C').forEach(o => plate.remove(o)); hh.removeFromParent(); } }
       tw = null; goTo({ pos: TABLE.pos.clone(), q: TABLE.q.clone() }, () => { mode = 'table'; hole = null; });
     },
@@ -271,10 +292,9 @@ function buildPlate(g, st, ctx) {
       if (v < .05 || atRest()) v = 0;
       let note;
       if (msg) note = msg.t;
-      else if (mode === 'table') note = 'انقر على أحد ثقوب قطعة الخشب (A أو B) لتعلّقها بمحور أفقيّ ثابت بحيث تكون حرّة الحركة.';
+      else if (mode === 'table') note = 'ابدأ بالخطوة 1، أو انقر على أحد ثقوب قطعة الخشب (A أو B) لتعلّقها بمحور أفقيّ ثابت بحيث تكون حرّة الحركة.';
       else if (mode === 'tween') note = '';
-      else if (mode === 'support') note = 'أسندت القطعة من النقطة C فبقيت متوازنة: مركز ثقل جسم صلب هو مركز توازن هذا الجسم.';
-      else if (hole === 'C') note = 'علّقت القطعة من نقطة تلاقي المستقيمات: تبقى متوازنة في أيّ وضع أتركها فيه. اسحبها لتتأكّد.';
+      else if (hole === 'C') note = 'علّقت القطعة من نقطة تلاقي المستقيمات: تبقى متوازنة في أيّ وضع أتركها فيه. مركز ثقل جسم صلب هو مركز توازن هذا الجسم.';
       else if (!atRest()) note = 'تتأرجح قطعة الخشب حول نقطة التعليق ثم تستقرّ.';
       else if (!st.plumb) note = 'استقرّت قطعة الخشب. أعلّق خيط المطمار بنقطة التعليق ذاتها.';
       else if (!lines.some(l => l.key === hole)) note = 'خيط المطمار شاقوليّ ويمرّ بنقطة التعليق. اضغط «أرسم الخطّ» لترسم على سطح القطعة خطاً مستقيماً منطبقاً عليه.';
@@ -303,13 +323,11 @@ function buildPlate(g, st, ctx) {
         }
         lastTh = th;
         setPose(hangPose(h, th));
-      } else if (mode === 'support') {
-        wob += dt; const a = .06 * Math.exp(-1.4 * wob) * Math.sin(wob * 7);
-        plate.rotateOnWorldAxis(V(1, 0, 0), a - (plate.userData.wob || 0)); plate.userData.wob = a;
       }
       lines.forEach(L => {
         L.k = Math.min(1, L.k + dt / .8);
-        L.meshes.forEach(m => { const [t0, t1] = m.userData.seg, len = (t1 - t0) * L.k, tm = t0 + len / 2; m.scale.x = Math.max(.001, len); m.position.set(L.p.x + tm * L.dx, L.p.y + tm * L.dy, T / 2 + .006); });
+        L.meshes.forEach(m => { const [t0, t1] = m.userData.seg, len = (t1 - t0) * L.k, tm = t0 + len / 2; m.scale.x = Math.max(.001, len); m.position.set(L.p.x + tm * L.dx, L.p.y + tm * L.dy, ZL); });
+        if (L.end) L.end.visible = L.k >= 1;
       });
       if (cPt) { cMark.visible = true; cMark.userData.k = Math.min(1, cMark.userData.k + dt / .5); cMark.scale.setScalar(easeIO(cMark.userData.k)); }
     },

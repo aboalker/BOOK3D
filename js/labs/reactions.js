@@ -920,12 +920,13 @@ const ACTS = [
   { l: 'أترك الأنبوبين فترة من الزّمن', fn: 'wait', show: st => st.sc === 'nail' && st.nail && st.t < 60 },
   { l: '2. أغمس صفيحة النّحاس في محلول كبريتات الحديد II', fn: 'dipCu', show: st => st.sc === 'nail' && st.nail && !st.cuIn },
   { l: 'أغمس قطعة الزّنك في محلول حمض كلور الماء', fn: 'dipZn', show: st => st.sc === 'zn' && st.step === 0 },
-  { l: 'أختار معدناً آخر', fn: 'nextMetal', show: is('series') },
-  { l: 'أختار محلولاً آخر', fn: 'nextSol', show: is('series') },
+  { l: 'أختار معدناً آخر', fn: 'nextMetal', kind: 'step', show: is('series') },
+  { l: 'أختار محلولاً آخر', fn: 'nextSol', kind: 'step', show: is('series') },
   { l: 'أغمس المعدن في المحلول', fn: 'dipPick', show: st => st.sc === 'series' && !st.dip && !isLocked(st) },
   { l: 'أضيف محلول كلوريد الصّوديوم إلى محلول نترات الفضّة', fn: 'pourNa', show: st => st.sc === 'agcl' && st.step === 0 },
   { l: 'أضيف محلول هدروكسيد البوتاسيوم إلى محلول كبريتات النّحاس', fn: 'pourK', show: st => st.sc === 'cuoh' && st.step === 0 },
 ];
+const isType = t => st => SC[st.sc]?.type === t;   // marks the current nav chip
 const freshState = st => Object.assign(st, { step: 0, cur: false, gasOk: false, th: false, to: false, nail: false, cuIn: false, dip: false, t: 0 });
 const setCap = t => { try { const el = globalThis.document?.getElementById?.('capText'); if (el) el.textContent = t; } catch (_) { /* no DOM */ } };
 
@@ -942,11 +943,11 @@ export default {
   act: [
     ...ACTS,
     { l: 'أعيد التّجربة من البداية', fn: 'restart', show: st => st.step > 0 || st.nail || st.dip },
-    { l: 'تفاعلات الاتّحاد', fn: 'goUnion' },
-    { l: 'تفاعلات التّفكّك', fn: 'goDecomp' },
-    { l: 'تفاعلات الإزاحة', fn: 'goDisp' },
-    { l: 'تفاعلات التّبادل الثّنائيّ', fn: 'goDouble' },
-    { l: 'التّجربة التّالية من النّوع نفسه', fn: 'nextExp', show: st => (TYPES[SC[st.sc]?.type] || []).length > 1 },
+    { l: 'تفاعلات الاتّحاد', fn: 'goUnion', on: isType('union') },
+    { l: 'تفاعلات التّفكّك', fn: 'goDecomp', on: isType('decomp') },
+    { l: 'تفاعلات الإزاحة', fn: 'goDisp', on: isType('disp') },
+    { l: 'تفاعلات التّبادل الثّنائيّ', fn: 'goDouble', on: isType('double') },
+    { l: 'التّجربة التّالية من النّوع نفسه', fn: 'nextExp', on: () => false, show: st => (TYPES[SC[st.sc]?.type] || []).length > 1 },
   ],
   goal: null,
 

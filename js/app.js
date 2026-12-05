@@ -569,12 +569,52 @@ function buildModes(id) {
 }
 function placeInd() { const on = $('#modes button.on'), ind = $('#modes .ind'); if (on && ind) { ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; } }
 const fmt = v => { if (!v) return '0'; const a = Math.abs(v); if (a >= 1e5 && a < 1e8 && Math.abs(v - Math.round(v)) < 1e-6) return String(Math.round(v)); return a >= .01 && a < 1e5 ? String(+v.toPrecision(3)) : sci(v); };
+/*
+ * Lab buttons are grouped by what they do, so the student sees at a glance what to press:
+ *   nav    - choose the experiment / scene (chips, the current one filled)       act `kind: 'nav'`, or fn go* / next*
+ *   steps  - the book's «خطوات العمل», one full-width row each, numbered          every other act, and flip toggles
+ *   toggle - show/hide or on/off options, drawn as switches                       sw items without `flip`
+ *   reset  - start again, a quiet text button under the steps                     act `kind: 'reset'`, or fn restart/reset/again...
+ * A step label that starts with "3. " gets a number badge; `n: 3` does the same. The sim may return `next()` = the fn
+ * (or sw key) of the step the student should do now: that button is filled. `on: st => bool` marks the current nav chip.
+ */
+const NAV_FN = /^(go[A-Z]|nextExp$|nextMetal$|nextSol$)/, RESET_FN = /^(restart|reset|again|resetRod|rest|clear|clearTable|empty)$/;
+const actKind = a => a.kind || (NAV_FN.test(a.fn) ? 'nav' : RESET_FN.test(a.fn) ? 'reset' : 'step');
+const ICON_RESET = '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4.6 7.2A6 6 0 1 1 4 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3.6 3.4v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function controlGroups(M) {
+  const acts = M.act || [], sws = M.sw || [];
+  const nav = acts.filter(a => actKind(a) === 'nav'), reset = acts.filter(a => actKind(a) === 'reset');
+  const steps = [...sws.filter(s => s.flip).map(s => ({ s })), ...acts.filter(a => actKind(a) === 'step').map(a => ({ a }))];
+  const toggles = sws.filter(s => !s.flip);
+  const stepBtn = ({ s, a }) => {
+    const label = s ? (s.l || s.on) : a.l, m = /^(\d+)\.\s*/.exec(label), n = a?.n ?? (m ? +m[1] : null), text = m ? label.slice(m[0].length) : label;
+    return `<button class="step${n ? ' num' : ''}" ${s ? `data-k="${s.k}"` : `data-a="${a.fn}"`}>${n ? `<i class="n">${n}</i>` : ''}<span class="t">${text}</span></button>`;
+  };
+  return (nav.length ? `<div class="grp"><div class="gh">التجارب</div><div class="sw nav">${nav.map(a => `<button class="chip" data-a="${a.fn}">${a.l}</button>`).join('')}</div></div>` : '')
+    + (steps.length ? `<div class="grp">${nav.length || steps.length > 1 ? '<div class="gh">خطوات العمل</div>' : ''}<div class="sw steps">${steps.map(stepBtn).join('')}</div></div>` : '')
+    + (toggles.length ? `<div class="sw toggles">${toggles.map(s => `<button class="tog" data-k="${s.k}" role="switch"><span class="t">${s.l || s.on}</span><span class="knob"></span></button>`).join('')}</div>` : '')
+    + (reset.length ? `<div class="sw resets">${reset.map(a => `<button class="rst" data-a="${a.fn}">${ICON_RESET}<span>${a.l}</span></button>`).join('')}</div>` : '');
+}
+/** per frame: fill the step the sim suggests next, mark the current nav chip */
+let nextShown, onShown;
+function paintNext() {
+  const M = mods[X.id], st = STATE[X.id], ons = (M?.act || []).filter(a => a.on);
+  if (ons.length) {
+    const key = ons.map(a => a.on(st) ? 1 : 0).join('');
+    if (key !== onShown) { onShown = key; ons.forEach((a, i) => document.querySelector(`#side .sw button[data-a="${a.fn}"]`)?.classList.toggle('on', key[i] === '1')); }
+  }
+  const k = X.sim?.next?.() ?? null;
+  if (k === nextShown) return; nextShown = k;
+  document.querySelectorAll('#side .sw button.next').forEach(b => b.classList.remove('next'));
+  if (k) document.querySelector(`#side .sw.steps button[data-a="${k}"], #side .sw.steps button[data-k="${k}"]`)?.classList.add('next');
+}
 function buildSide(M) {
+  nextShown = onShown = undefined;
   const st = STATE[X.id], side = $('#side'); goalDone = null;
   side.innerHTML = `<h2>${M.title}</h2><p class="lead">${M.lead}</p>
     ${'on' in st ? '<button class="power" id="power"><span class="t"></span><span class="knob"></span></button>' : ''}
     ${(M.ctl || []).map(c => `<div class="ctl"><div class="lab"><label for="r_${c.k}">${c.l}</label><span class="num"><input id="n_${c.k}" inputmode="decimal" aria-label="${c.l}"><span>${c.u || ''}</span></span></div><input type="range" id="r_${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.k]}"></div>`).join('')}
-    <div class="sw">${(M.sw || []).map(s => `<button data-k="${s.k}">${s.l || s.on}</button>`).join('')}${(M.act || []).map(a => `<button class="act" data-a="${a.fn}">${a.l}</button>`).join('')}</div>
+    ${controlGroups(M)}
     ${X.sim.assembly ? '<div class="asm"><button data-asm="scatter">فكّ القطع</button><button data-asm="reset">أعد كما كانت</button></div>' : ''}
     <div class="readout"><div class="cap" id="cOut"></div><div class="big" id="bOut"></div><div class="f" id="fOut"></div>
       <div class="meter"><i id="mOut"></i>${M.goal ? '<b></b>' : ''}</div><div class="earth" id="eOut"></div><div class="note" id="nOut"></div></div>
@@ -591,10 +631,15 @@ function buildSide(M) {
   });
   side.querySelectorAll('.sw button[data-k]').forEach(b => {
     const s = M.sw.find(x => x.k === b.dataset.k);
-    const paint = b._paint = () => { if (s.flip) b.textContent = st[s.k] ? s.on : s.off; else b.classList.toggle('on', !!st[s.k]); };
+    const paint = b._paint = () => { if (s.flip) (b.querySelector('.t') || b).textContent = st[s.k] ? s.on : s.off; else { b.classList.toggle('on', !!st[s.k]); b.setAttribute('aria-checked', !!st[s.k]); } };
     paint(); b.onclick = () => { st[s.k] = !st[s.k]; paint(); if (M.rebuild?.includes(s.k)) queueRebuild(); paintSide(); };
   });
-  side.querySelectorAll('.sw button[data-a]').forEach(b => b.onclick = () => { X.sim[b.dataset.a]?.(); paintSide(); });
+  side.querySelectorAll('.sw button[data-a]').forEach(b => b.onclick = () => {
+    X.sim[b.dataset.a]?.();
+    // a nav chip without its own `on` rule stays marked after it is pressed
+    if (b.classList.contains('chip') && !M.act.find(a => a.fn === b.dataset.a)?.on) side.querySelectorAll('.sw.nav .chip').forEach(c => c.classList.toggle('on', c === b));
+    paintSide();
+  });
   side.querySelectorAll('[data-asm]').forEach(b => b.onclick = () => X.sim.assembly[b.dataset.asm]());
   const pw = $('#power'); if (pw) pw.onclick = () => { st.on = !st.on; paintSide(); };
   paintSide();
@@ -607,13 +652,19 @@ function paintSide() {
   // optional `show: st => bool` on ctl/sw/act items hides controls that do not belong to the current scene
   const vis = (el, it) => { if (el && it?.show) el.style.display = it.show(st) ? '' : 'none'; };
   (M.sw || []).forEach(it => vis(document.querySelector(`#side .sw button[data-k="${it.k}"]`), it));
-  (M.act || []).forEach(it => vis(document.querySelector(`#side .sw button[data-a="${it.fn}"]`), it));
+  (M.act || []).forEach(it => {
+    const el = document.querySelector(`#side .sw button[data-a="${it.fn}"]`); vis(el, it);
+    if (el && it.on) el.classList.toggle('on', !!it.on(st));
+  });
+  // hide a group heading when every button under it is hidden
+  document.querySelectorAll('#side .grp').forEach(gr => { gr.style.display = [...gr.querySelectorAll('button')].some(b => b.style.display !== 'none') ? '' : 'none'; });
   (M.ctl || []).forEach(it => vis(document.getElementById('r_' + it.k)?.closest('.ctl'), it));
   (M.ctl || []).forEach(c => { const n = $('#n_' + c.k), r = $('#r_' + c.k); if (n && document.activeElement !== n) { n.value = st[c.k]; r.value = st[c.k]; r.style.setProperty('--v', ((st[c.k] - c.min) / (c.max - c.min) * 100) + '%'); } });
 }
 let rebuildQ = false;
 function queueRebuild() { if (rebuildQ) return; rebuildQ = true; requestAnimationFrame(() => { rebuildQ = false; setMode(X.id, true); }); }
 function readout(dt) {
+  paintNext();
   const r = X.sim.readout?.(); if (!r) return;
   const v = r.value || 0;
   X.shownV = v === 0 ? X.shownV * Math.max(0, 1 - dt * 10) : (X.shownV <= 0 || Math.sign(X.shownV) !== Math.sign(v) ? v : Math.exp(Math.log(Math.abs(X.shownV)) + (Math.log(Math.abs(v)) - Math.log(Math.abs(X.shownV))) * Math.min(1, dt * 10)) * Math.sign(v));

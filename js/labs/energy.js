@@ -188,9 +188,9 @@ export default {
   variants,
   ctl: [{ k: 'm', l: 'كتلة الجسم m', min: 1, max: 1000, step: 1, u: 'kg' }],
   act: [
-    { l: 'كرة تسقط سقوطاً حرّاً', fn: 'goFall' },
-    { l: 'العربة على السكّة المتعرّجة', fn: 'goCoaster' },
-    { l: 'الأرجوحة', fn: 'goSwing' },
+    { l: 'كرة تسقط سقوطاً حرّاً', fn: 'goFall', on: st => st.scene === 'fall' },
+    { l: 'العربة على السكّة المتعرّجة', fn: 'goCoaster', on: st => st.scene === 'coaster' },
+    { l: 'الأرجوحة', fn: 'goSwing', on: st => st.scene === 'swing' },
     { l: 'أبدأ من جديد', fn: 'restart' },
   ],
 

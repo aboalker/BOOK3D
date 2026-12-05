@@ -114,7 +114,7 @@ const LAB = {
     { k: 'lead', l: 'رصاص', show: st => st.scene === 'shield' },
   ],
   act: [
-    { l: 'نواة الكربون ونظائره', fn: 'nucleus' }, { l: 'بين الألواح المشحونة', fn: 'field' }, { l: 'نفوذيّة الإشعاعات', fn: 'shield' },
+    { l: 'نواة الكربون ونظائره', fn: 'nucleus', kind: 'nav', on: st => st.scene === 'nucleus' }, { l: 'بين الألواح المشحونة', fn: 'field', kind: 'nav', on: st => st.scene === 'field' }, { l: 'نفوذيّة الإشعاعات', fn: 'shield', kind: 'nav', on: st => st.scene === 'shield' },
     { l: 'أضيف نيوتروناً', fn: 'addN', show: st => st.scene === 'nucleus' },
     { l: 'أنزع نيوتروناً', fn: 'remN', show: st => st.scene === 'nucleus' },
   ],
@@ -314,7 +314,6 @@ const LAB = {
     const show = () => { for (const k in groups) { if (k === st.scene) { if (groups[k].parent !== g) g.add(groups[k]); } else if (groups[k].parent) g.remove(groups[k]); } };
     show();
     const paintUI = () => sideUI($$ => {
-      ['nucleus', 'field', 'shield'].forEach(k => $$(`#side .sw button[data-a="${k}"]`).forEach(b => { const on = k === st.scene; b.style.background = on ? 'var(--z-sand)' : ''; b.style.color = on ? 'var(--z-green-deep)' : ''; b.style.fontWeight = on ? '600' : ''; }));
     });
     const setScene = sc => {
       if (st.scene === sc) return; st.scene = sc; show();

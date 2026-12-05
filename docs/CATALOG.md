@@ -129,12 +129,11 @@ Open a lab: `index.html?lab=<id>` or `ZidniBook.openLab(id, variant)`. Page flag
 
 ### `gravity` - مركز الثقل (group 5)
 
-- File: `js/labs/gravity.js` (465 lines). Title: مركز ثقل الجسم الصلب
+- File: `js/labs/gravity.js` (483 lines). Title: مركز ثقل الجسم الصلب
 - Opened from pages: 53 (plate), 54 (shapes)
-- Switches: `plumb` أعلّق خيط المطمار
-- Buttons: `drawLine` أرسم الخطّ; `nudge` أزيح قطعة الخشب وأتركها; `hangC` أثقب القطعة في C وأعلّقها منها; `support` أسند القطعة من C; `restart` أعيد التجربة
+- Buttons: `hangNext` 1. أعلّق قطعة الخشب من أحد الثقوب بمحور أفقيّ ثابت; `plumbOn` 2. أعلّق خيط المطمار بنقطة التعليق ذاتها; `drawLine` 3. أرسم على سطح قطعة الخشب خطاً مستقيماً منطبقاً على خيط المطمار; `nudge` 4. أزيح قطعة الخشب وأتركها; `hangOther` 5. أكرّر الخطوات السابقة بتغيير ثقب تعليق قطعة الخشب; `hangC` 6. أثقب قطعة الخشب في نقطة تلاقي المستقيمات، وأعلّقها من تلك النقطة; `restart` أعيد التجربة
 - Variants:
-  - `plate`: انقر على الثقب A لتعلّق قطعة الخشب بالمسمار، وانتظر حتى تستقرّ، ثم علّق خيط المطمار واضغط «أرسم الخطّ».
+  - `plate`: أتّبع خطوات العمل بالترتيب: الخطوة المظلّلة هي التالية. يمكنني أيضاً النقر على ثقب لأعلّق القطعة منه، وسحبها لأزيحها.
   - `shapes`: ألاحظ أشكال الأجسام المتجانسة والمتناظرة، ثم أتّبع الخطوات بالترتيب. انقر على جسم معلّق ليدور حول محوره.
   - `bodies`: أين يقع مركز ثقل كلّ من الأجسام الآتية؟ انقر على جسم لتختاره.
 
@@ -202,7 +201,7 @@ Open a lab: `index.html?lab=<id>` or `ZidniBook.openLab(id, variant)`. Page flag
 
 ### `waves` - الأمواج (group 7)
 
-- File: `js/labs/waves.js` (465 lines). Title: الأمواج وخصائصها
+- File: `js/labs/waves.js` (464 lines). Title: الأمواج وخصائصها
 - Opened from pages: 93 (rope), 94 (water), 95 (spring), 99 (wavelength), 100 (solved), 102 (solved), 103 (wavelength), 104 (transverse), 105 (wavelength)
 - Sliders: `f` تواتر المنبع f [0.5..20 Hz]; `v` سرعة انتشار الموجة v [0.5..5 m.s⁻¹]
 - Switches: `run` أجعل المنبع يهتزّ / أوقف اهتزاز المنبع; `slow` حركة بطيئة
@@ -275,7 +274,7 @@ Open a lab: `index.html?lab=<id>` or `ZidniBook.openLab(id, variant)`. Page flag
 
 ### `reactions` - أنواع التفاعلات (group 10)
 
-- File: `js/labs/reactions.js` (980 lines). Title: أنواع التفاعلات الكيميائية
+- File: `js/labs/reactions.js` (981 lines). Title: أنواع التفاعلات الكيميائية
 - Opened from pages: 133 (cao), 134 (nh3), 135 (water), 136 (caco3), 137 (nail), 138 (nail), 139 (series), 140 (agcl), 141 (cuoh)
 - Sliders: `t` الزّمن المنقضي [0..60 min]
 - Switches: `ions` عرض الأيونات (منظر مكبّر)
@@ -318,7 +317,7 @@ Open a lab: `index.html?lab=<id>` or `ZidniBook.openLab(id, variant)`. Page flag
 
 ### `radiation` - النشاط الإشعاعي (group 12)
 
-- File: `js/labs/radiation.js` (479 lines). Title: النشاط الإشعاعي
+- File: `js/labs/radiation.js` (478 lines). Title: النشاط الإشعاعي
 - Opened from pages: 192 (nucleus), 193 (isotopes), 194 (field), 195 (shield)
 - Sliders: `n` عدد النيوترونات في نواة الكربون [6..8 ]
 - Switches: `charged` أشحن الألواح / أفرّغ شحنة الألواح; `a` جسيمات ألفا α; `b` جسيمات بيتا β; `g` أشعّة غاما γ; `paper` ورقة; `al` ألمنيوم; `lead` رصاص
